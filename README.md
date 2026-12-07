@@ -48,10 +48,11 @@ Each big milestone ends with a release. See [CHANGELOG.md](CHANGELOG.md).
 These are the goals of the design. The changelog tells which ones work now.
 
 **Draw**
-- Rectangles, ellipses, free paths, text, pictures, groups, and masks
-- Fills of a color, a linear, radial, or sweep gradient, or a picture
-- Strokes, shadows, blur, blend modes, and color filters
-- Your own `.ttf` and `.otf` fonts
+- Rectangles, ellipses, free paths from SVG data, text, pictures, groups, and
+  masks
+- Fills of a color, or a linear, radial, or sweep gradient
+- Strokes, shadows, blur, backdrop blur, blend modes, and color filters
+- Eight bundled fonts, and your own `.ttf` and `.otf` fonts
 
 **Live data**
 - Built-in sources: time, battery, calendar, now playing, device, and optional
