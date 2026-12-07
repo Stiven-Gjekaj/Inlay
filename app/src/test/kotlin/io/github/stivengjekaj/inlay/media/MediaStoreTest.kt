@@ -10,6 +10,7 @@ import java.io.File
 import java.nio.file.Files
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -48,5 +49,21 @@ class MediaStoreTest {
     fun notAnImageIsRefused() {
         val f = File(root, "x.png").apply { writeText("hello") }
         assertNull(store.importImage(Uri.fromFile(f)))
+    }
+
+    @Test
+    fun badFontIsRefused() {
+        val f = File(root, "bad.ttf").apply { writeText("not a font") }
+        assertNull(store.importFont(Uri.fromFile(f)))
+    }
+
+    @Test
+    fun goodFontIsKept() {
+        val f = File(root, "good.ttf")
+        context.assets.open("fonts/Lora.ttf").use { input -> f.outputStream().use { input.copyTo(it) } }
+        val name = store.importFont(Uri.fromFile(f))!!
+        assertTrue(name.startsWith("user:"))
+        assertTrue(store.fontFile(name)!!.isFile)
+        assertEquals(listOf(name), store.fonts().map { it.first })
     }
 }

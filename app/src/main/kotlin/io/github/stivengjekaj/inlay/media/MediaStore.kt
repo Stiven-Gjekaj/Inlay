@@ -4,8 +4,10 @@ import android.content.ContentResolver
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Typeface
 import android.net.Uri
 import androidx.core.graphics.scale
+import io.github.stivengjekaj.inlay.render.AssetFontProvider
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
@@ -44,6 +46,48 @@ class MediaStore(private val resolver: ContentResolver, private val root: File) 
             if (!temp.renameTo(out)) temp.delete()
         }
         return id
+    }
+
+    val fontsDir: File get() = File(root, AssetFontProvider.USER_DIR)
+
+    /** The file of a user font name such as "user:<file>", or null. */
+    fun fontFile(name: String): File? {
+        val file = name.removePrefix(AssetFontProvider.USER_PREFIX)
+        if (!name.startsWith(AssetFontProvider.USER_PREFIX) || !AssetFontProvider.SAFE_FILE.matches(file)) return null
+        return File(fontsDir, file)
+    }
+
+    /** The imported fonts: the name for the spec, and a label. */
+    fun fonts(): List<Pair<String, String>> = fontsDir.listFiles { f -> AssetFontProvider.SAFE_FILE.matches(f.name) }.orEmpty()
+        .sortedBy { it.lastModified() }
+        .map { AssetFontProvider.USER_PREFIX + it.name to "Imported " + it.name.take(6) }
+
+    /** The spec name of the imported font, or null when Android cannot open the file as a font. */
+    fun importFont(uri: Uri): String? {
+        val bytes = read(uri) ?: return null
+        val ext = if (bytes.size >= 4 && String(bytes, 0, 4, Charsets.ISO_8859_1) == "OTTO") "otf" else "ttf"
+        val file = File(fontsDir.apply { mkdirs() }, "${hash(bytes)}.$ext")
+        if (!file.exists()) {
+            val temp = File(fontsDir, file.name + ".tmp")
+            temp.writeBytes(bytes)
+            val face = runCatching { Typeface.Builder(temp).build() }.getOrNull()
+            if (face == null || face == Typeface.DEFAULT || !looksLikeFont(bytes)) {
+                temp.delete()
+                return null
+            }
+            if (!temp.renameTo(file)) {
+                temp.delete()
+                return null
+            }
+        }
+        return AssetFontProvider.USER_PREFIX + file.name
+    }
+
+    /** A TrueType or OpenType file starts with 0x00010000, "true", or "OTTO". */
+    private fun looksLikeFont(bytes: ByteArray): Boolean {
+        if (bytes.size < 12) return false
+        val tag = String(bytes, 0, 4, Charsets.ISO_8859_1)
+        return tag == "OTTO" || tag == "true" || (bytes[0].toInt() == 0 && bytes[1].toInt() == 1 && bytes[2].toInt() == 0 && bytes[3].toInt() == 0)
     }
 
     private fun read(uri: Uri): ByteArray? = try {

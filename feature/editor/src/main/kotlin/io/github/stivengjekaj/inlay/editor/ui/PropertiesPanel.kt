@@ -41,7 +41,12 @@ import io.github.stivengjekaj.inlay.spec.TextLayer
 
 /** The properties of the selected layer. Each field changes the spec at once. */
 @Composable
-fun PropertiesPanel(state: EditorState, model: EditorModel) {
+fun PropertiesPanel(
+    state: EditorState,
+    model: EditorModel,
+    fonts: List<Pair<String, String>> = io.github.stivengjekaj.inlay.render.AssetFontProvider.BUNDLED,
+    onImportFont: (() -> Unit)? = null
+) {
     val layer = state.selected?.let { io.github.stivengjekaj.inlay.editor.findLayer(state.spec.layers, it) }
     if (layer == null) {
         Text("Tap a layer on the canvas, or in the layers list.", color = MaterialTheme.colorScheme.onSurfaceVariant)

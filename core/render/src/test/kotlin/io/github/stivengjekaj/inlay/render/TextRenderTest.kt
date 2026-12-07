@@ -103,4 +103,19 @@ class TextRenderTest {
             for (y in 0 until bmp.height) for (x in 0 until bmp.width) assertEquals(0, bmp.getPixel(x, y))
         }
     }
+
+    @Test
+    fun bundledFontsLoad() {
+        fun width(name: String) = android.graphics.Paint().apply {
+            typeface = fonts.typeface(name)
+            textSize = 40f
+        }.measureText("Inlay widgets 0123")
+        val inter = width("inter")
+        AssetFontProvider.BUNDLED.map { it.first }.filter { it != "inter" }.forEach { name ->
+            assertNotEquals(name, inter, width(name), 0.01f)
+        }
+    }
+
+    @Test
+    fun missingUserFontFallsBackToInter() = assertEquals(fonts.typeface("inter"), fonts.typeface("user:0123456789abcdef.ttf"))
 }

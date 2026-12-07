@@ -52,7 +52,9 @@ fun EditorScreen(
     onSave: (WidgetSpec) -> Unit,
     onPlace: (WidgetSpec) -> Unit,
     onBack: () -> Unit,
-    onAddPicture: (() -> Unit)? = null
+    onAddPicture: (() -> Unit)? = null,
+    fonts: () -> List<Pair<String, String>> = { io.github.stivengjekaj.inlay.render.AssetFontProvider.BUNDLED },
+    onImportFont: (() -> Unit)? = null
 ) {
     val state by model.state.collectAsStateWithLifecycle()
     var minute by remember { mutableLongStateOf(System.currentTimeMillis() / 60_000) }
@@ -106,7 +108,7 @@ fun EditorScreen(
             Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Layers") })
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)) {
-            if (tab == 0) PropertiesPanel(state, model) else LayersPanel(state, model)
+            if (tab == 0) PropertiesPanel(state, model, fonts(), onImportFont) else LayersPanel(state, model)
         }
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { onSave(state.spec) }, modifier = Modifier.weight(1f)) { Text("Save") }

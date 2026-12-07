@@ -110,7 +110,11 @@ class MainActivity : ComponentActivity() {
                                 place(spec)
                             },
                             onBack = close,
-                            onAddPicture = { pickPicture.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+                            onAddPicture = { pickPicture.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                            fonts = { AssetFontProvider.BUNDLED + MediaStore.of(this@MainActivity).fonts() },
+                            onImportFont = {
+                                pickFont.launch(arrayOf("font/*", "application/x-font-ttf", "application/x-font-otf", "application/octet-stream"))
+                            }
                         )
                     }
                 }
@@ -136,6 +140,23 @@ class MainActivity : ComponentActivity() {
 
     /** The editor that is open, for the result of the photo picker. */
     private var current: EditorModel? = null
+
+    private val pickFont = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        val media = MediaStore.of(this)
+        lifecycleScope.launch(Dispatchers.IO) {
+            val name = media.importFont(uri)
+            launch(Dispatchers.Main) {
+                val model = current
+                val selected = model?.state?.value?.selected
+                if (name == null) {
+                    Toast.makeText(this@MainActivity, "Inlay cannot open this file as a font.", Toast.LENGTH_SHORT).show()
+                } else if (model != null && selected != null) {
+                    model.update(selected) { if (it is io.github.stivengjekaj.inlay.spec.TextLayer) it.copy(font = name) else it }
+                }
+            }
+        }
+    }
 
     private val pickPicture = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri == null) return@registerForActivityResult
