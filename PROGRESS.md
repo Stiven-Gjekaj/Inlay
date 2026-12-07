@@ -91,3 +91,9 @@ Measured on the emulator `inlay_api36`:
   the widget.
 
 Status: done. Release 0.2.0 waits for the push and the tag of the owner.
+
+## M3: Editor
+
+Plan: [docs/superpowers/plans/2026-12-08-m3-editor.md](docs/superpowers/plans/2026-12-08-m3-editor.md).
+
+Status: in progress.
