@@ -46,7 +46,7 @@
 - [ ] **Step 2:** `:app` has `minSdk = 31`, `versionCode = 1`, `versionName = "0.1.0"`, and a `MainActivity` that shows an empty Compose `Text("Inlay")`.
 - [ ] **Step 3:** Run `./gradlew ktlintCheck assembleDebug`. Expected: BUILD SUCCESSFUL.
 - [ ] **Step 4:** Commit: `build: set up the Gradle project and the module layout`.
-- [ ] **Step 5:** Write `ci.yml` with only the `build` job from `../Margin/.github/workflows/ci.yml`. The run line is `./gradlew ktlintCheck check testDebugUnitTest :core:spec:test assembleDebug`. Commit: `ci: add the build workflow`.
+- [ ] **Step 5:** Write `ci.yml` with only the `build` job from `../Margin/.github/workflows/ci.yml`. The run line is `./gradlew ktlintCheck check testDebugUnitTest :core:spec:test assembleDebug`. After Task 10, `assembleDebug` builds both flavors. Commit: `ci: add the build workflow`.
 
 ### Task 2: Widget spec and JSON
 
@@ -272,7 +272,38 @@ The gallery lists each sample with a preview: `renderer.render(spec, w, h).asIma
 - [ ] **Step 4:** Commit: `feat: add the sample gallery and place a widget on the home screen`.
 - [ ] **Step 5:** Record what you measured on the emulator in `PROGRESS.md` under M1, with D1 to D4. Commit: `docs: record milestone 1 in PROGRESS.md`.
 
-### Task 10: Release 0.1.0
+### Task 10: Auto-updater
+
+**Files:**
+- Create: module `:core:update` (android-library, namespace `io.github.stivengjekaj.inlay.update`), with `UpdateMath.kt`, `UpdateRepository.kt`, `UpdateWorker.kt`, `ApkInstaller.kt`, `UpdateSettings.kt`, and `src/main/AndroidManifest.xml` (`INTERNET`, `REQUEST_INSTALL_PACKAGES`, `POST_NOTIFICATIONS`, a `FileProvider` with authority `${applicationId}.updates`, and the install result receiver)
+- Create: `app/src/main/kotlin/io/github/stivengjekaj/inlay/settings/UpdateSection.kt`, `app/src/github/kotlin/.../UpdateEntry.kt`, `app/src/fdroid/kotlin/.../UpdateEntry.kt`
+- Modify: `app/build.gradle.kts` (the flavor dimension `store` with flavors `github` and `fdroid`. Only `githubImplementation(project(":core:update"))`)
+- Test: `core/update/src/test/kotlin/io/github/stivengjekaj/inlay/update/UpdateMathTest.kt`
+
+**Interfaces:**
+- Produces:
+  - `const val UPDATE_REPOSITORY = "Stiven-Gjekaj/Inlay"`. `const val UPDATE_DOWNLOAD_PREFIX = "https://github.com/$UPDATE_REPOSITORY/releases/download/"`.
+  - `object UpdateMath` with the same functions and rules as `../Margin/core/data/src/main/kotlin/io/github/stivengjekaj/margin/core/data/update/UpdateMath.kt`: `parseRelease`, `parseVersion`, `isNewer`, `pickAsset`, `availableUpdate`, and `checkIsDue`. Also the types `Release`, `ReleaseAsset`, and `AvailableUpdate`.
+  - `class UpdateRepository(context: Context, settings: UpdateSettings)` with `state: StateFlow<UpdateState>`, `suspend fun check(): AvailableUpdate?`, and `suspend fun download(update: AvailableUpdate): File?`. These follow Margin's `UpdateRepository` without Hilt. `download` also compares the signing certificates of the APK (`getPackageArchiveInfo` with `GET_SIGNING_CERTIFICATES`) with those of the installed app, and deletes the file and fails with `Reason.SIGNATURE` when they differ.
+  - `class UpdateWorker : CoroutineWorker`. It runs once each day with a network constraint, and is unmetered when "Download on Wi-Fi only" is on. It checks, downloads, and posts the notification "Inlay <version> is ready".
+  - `object ApkInstaller { fun install(context: Context, apk: File) }`. It uses a `PackageInstaller` session with `setRequireUserAction(SessionParams.USER_ACTION_NOT_REQUIRED)`. When the status is `STATUS_PENDING_USER_ACTION`, the receiver starts the confirmation intent.
+  - `interface UpdateEntry { fun schedule(context: Context); val hasUpdater: Boolean }`. The `github` source set implements it with the worker. The `fdroid` source set does nothing and sets `hasUpdater = false`.
+  - `class UpdateSettings(prefs: SharedPreferences)` with `checkEnabled` (default true), `wifiOnly` (default true), and `lastCheck`.
+
+- [ ] **Step 1: Write the failing tests.** Port each test of `../Margin/core/data/src/test/kotlin/io/github/stivengjekaj/margin/core/data/update/UpdateMathTest.kt` with the Inlay repository, and add:
+
+```kotlin
+@Test fun refusesAssetFromOtherRepository() // an asset URL under https://github.com/someone/Inlay/releases/download/: pickAsset returns null
+@Test fun refusesAssetWithLookalikePrefix() // "https://github.com/Stiven-Gjekaj/Inlay/releases/download.evil.com/x.apk": null
+@Test fun clockBackwardsMakesCheckDue()     // checkIsDue(lastCheck = 2000, now = 1000) == true
+```
+
+- [ ] **Step 2:** Run `./gradlew :core:update:testDebugUnitTest`. Expected: FAIL.
+- [ ] **Step 3:** Implement `UpdateMath`. Run again. Expected: PASS. Commit: `feat: add the rules of the update check`.
+- [ ] **Step 4:** Implement `UpdateRepository`, `ApkInstaller`, and `UpdateWorker`. Run `./gradlew :core:update:assembleDebug`. Expected: BUILD SUCCESSFUL. Commit: `feat: download an update, check its signature, and install it`.
+- [ ] **Step 5:** Add the flavors, `UpdateEntry`, and the settings section (switches, "Check now", the notes of the release). Run `./gradlew assembleGithubDebug assembleFdroidDebug`, then check that the fdroid APK has no `REQUEST_INSTALL_PACKAGES`: `aapt2 dump permissions app/build/outputs/apk/fdroid/debug/*.apk`. Expected: the permission is absent from the fdroid APK and present in the github APK. Commit: `feat: add the github and fdroid flavors and the update settings`.
+
+### Task 11: Release 0.1.0
 
 **Files:**
 - Modify: `app/build.gradle.kts` (signing from `keystore.properties` or the `INLAY_*` environment variables, R8, ABI splits), `.github/workflows/ci.yml` (the `release` job), `CHANGELOG.md`
@@ -289,4 +320,5 @@ The gallery lists each sample with a preview: `renderer.render(spec, w, h).asIma
 - D1. Versions match Margin, so both apps build with the same toolchain.
 - D2. No Hilt in M1. The graph is four classes. Add it when M2 brings sources and workers.
 - D3. M1 scales the design uniformly and centers it. Per-layer resize rules (fixed, stretch, scale) come with the editor in M3.
+- D5. The auto-updater comes in M1, so that the 0.1.0 release can update itself to 0.2.0.
 - D4. M1 accepts native layers at the top level only. The design rule "a native layer sits above all drawn layers" holds then with no extra check.
