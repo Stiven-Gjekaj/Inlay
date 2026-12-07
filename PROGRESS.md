@@ -159,4 +159,30 @@ Status: done. Release 0.4.0 waits for the push and the tag of the owner.
 
 Plan: [docs/superpowers/plans/2026-12-08-m5-share-and-theme.md](docs/superpowers/plans/2026-12-08-m5-share-and-theme.md).
 
-Status: in progress.
+Decisions:
+
+- D23. The widget file is a zip: `spec.json`, `meta.json`, `preview.png`,
+  `images/<id>.webp`, `fonts/<file>`. The reader checks each limit while it
+  reads, and refuses the whole file on the first fault.
+- D24. A share text is `inlay1:` and the deflated spec JSON in base64url. Only
+  a widget with no pictures and no imported fonts has one.
+- D25. An import never replaces a widget: it gets a new id, and its pictures
+  and fonts get new ids in the media store.
+- D26. A theme is a data source with the namespace `theme`. Bindings such as
+  `theme.accent` use it, and a theme save updates all widgets. A text font is
+  bindable, so `theme.headingFont` works too.
+- D27. The contrast check uses the WCAG 2 formula: 4.5 to 1 for normal text, 3
+  to 1 for text of 24 units or more.
+
+Measured on the emulator `inlay_api36`:
+
+- Unit tests: 19 in `:core:share`, 4 in `ShareFlowTest`, 3 in
+  `ThemeSourceTest`, 3 in `ThemeStoreTest`, 10 for contrast. 0 failures.
+- "Copy as text", then "Paste a text", opened the import preview with the
+  live value (100%), and "Add to my widgets" added a copy.
+- "Share as a file" sent `Battery pill.inlay` through the share sheet to
+  Inlay, which opened the preview and added the widget.
+- The Theme card followed a theme change at once: the heading became Fraunces,
+  and the accents took the wallpaper colors.
+
+Status: done. Release 0.5.0 waits for the push and the tag of the owner.
