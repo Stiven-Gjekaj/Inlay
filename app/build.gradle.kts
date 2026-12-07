@@ -80,6 +80,7 @@ dependencies {
     implementation(project(":core:remote"))
     implementation(project(":core:sources"))
     implementation(project(":feature:editor"))
+    implementation(project(":core:share"))
     implementation(libs.androidx.work.runtime)
     implementation(libs.kotlinx.coroutines.android)
     "githubImplementation"(project(":core:update"))

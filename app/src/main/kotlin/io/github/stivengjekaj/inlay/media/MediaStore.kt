@@ -24,8 +24,11 @@ class MediaStore(private val resolver: ContentResolver, private val root: File) 
     fun imageFile(id: String) = File(imagesDir, "$id.webp")
 
     /** The asset id of the imported picture, or null when the file is not a picture. */
-    fun importImage(uri: Uri): String? {
-        val bytes = read(uri) ?: return null
+    fun importImage(uri: Uri): String? = read(uri)?.let { importImageBytes(it) }
+
+    /** The asset id of the picture in [bytes], or null when the bytes are not a picture. */
+    fun importImageBytes(bytes: ByteArray): String? {
+        if (bytes.size > MAX_INPUT_BYTES) return null
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
@@ -65,8 +68,11 @@ class MediaStore(private val resolver: ContentResolver, private val root: File) 
         .map { AssetFontProvider.USER_PREFIX + it.name to "Imported " + it.name.take(6) }
 
     /** The spec name of the imported font, or null when Android cannot open the file as a font. */
-    fun importFont(uri: Uri): String? {
-        val bytes = read(uri) ?: return null
+    fun importFont(uri: Uri): String? = read(uri)?.let { importFontBytes(it) }
+
+    /** The spec name of the font in [bytes], or null when Android cannot open the bytes as a font. */
+    fun importFontBytes(bytes: ByteArray): String? {
+        if (bytes.size > MAX_INPUT_BYTES) return null
         val ext = if (bytes.size >= 4 && String(bytes, 0, 4, Charsets.ISO_8859_1) == "OTTO") "otf" else "ttf"
         val file = File(fontsDir.apply { mkdirs() }, "${hash(bytes)}.$ext")
         if (!file.exists()) {
