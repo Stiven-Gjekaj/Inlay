@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Widgets read these fields as plugin.moon.phase, plugin.moon.illumination, and plugin.moon.age. -->
+<inlay-plugin namespace="moon" label="Moon phase">
+    <field name="phase" type="text" label="The name of the phase" />
+    <field name="illumination" type="number" label="The lit part, 0 to 1" />
+    <field name="age" type="number" label="Days since the new moon" />
+</inlay-plugin>
