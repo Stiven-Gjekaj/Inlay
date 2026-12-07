@@ -58,3 +58,9 @@ Measured on the emulator `inlay_api36` (Pixel 6, Android 16, API 36):
   1026864 bytes after.
 
 Status: done. Release 0.1.0 waits for the push and the tag of the owner.
+
+## M2: Live data
+
+Plan: [docs/superpowers/plans/2026-12-08-m2-live-data.md](docs/superpowers/plans/2026-12-08-m2-live-data.md).
+
+Status: in progress.
