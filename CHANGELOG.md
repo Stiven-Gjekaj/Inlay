@@ -13,6 +13,23 @@ Each big milestone of the build plan ends with a release. A tag such as
 `v0.1.0` builds the signed APKs and attaches them to a release on GitHub.
 [docs/releasing.md](docs/releasing.md) has the steps.
 
+## 0.5.0 (2026-12-08)
+
+Share and theme.
+
+- Share a widget as one `.inlay` file with its pictures and fonts, or as a
+  short text for a message when it has none.
+- Import a file from the share sheet or with **Import a file**, or a text with
+  **Paste a text**. A preview shows the widget, its author, its licence, and
+  the data that it reads, before you add it.
+- An import never replaces one of your widgets.
+- Your name and the licence for the widgets that you share. The default
+  licence is CC BY-NC 4.0.
+- A global theme: six colors and two fonts that widgets use through bindings
+  such as `theme.accent`. The accents can follow the wallpaper.
+- A contrast check for text in the editor and in the theme.
+- A new "Theme card" sample.
+
 ## 0.4.0 (2026-12-08)
 
 Full drawing.
