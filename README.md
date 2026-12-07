@@ -15,6 +15,7 @@ _Design a widget layer by layer. Inlay puts it on your home screen exactly as yo
   <a href="#overview"><b>Overview</b></a> |
   <a href="#status"><b>Status</b></a> |
   <a href="#features"><b>Features</b></a> |
+  <a href="#install"><b>Install</b></a> |
   <a href="#build"><b>Build</b></a> |
   <a href="docs/decisions.md"><b>Decisions</b></a>
 </p>
@@ -68,6 +69,14 @@ These are the goals of the design. The changelog tells which ones work now.
 - A widget is one file, with its fonts and pictures
 - Import shows a preview and the sources that the widget reads
 - Shared designs carry CC BY-NC 4.0 by default
+
+## Install
+
+Download the APK from the
+[newest release](https://github.com/Stiven-Gjekaj/Inlay/releases/latest). Use
+`app-arm64-v8a-release.apk` on most phones. Inlay needs Android 12 or later.
+[docs/INSTALL.md](docs/INSTALL.md) has each step, the update, and the release
+key.
 
 ## Build
 

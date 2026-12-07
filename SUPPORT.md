@@ -7,6 +7,8 @@
 ## Read first
 
 - [README.md](README.md) tells what Inlay is and how to install it.
+- [docs/INSTALL.md](docs/INSTALL.md) has the install, the update, and the
+  release key.
 - [docs/decisions.md](docs/decisions.md) and [PROGRESS.md](PROGRESS.md) tell
   why the app works the way it does. Look there before you report that a
   feature is missing.
