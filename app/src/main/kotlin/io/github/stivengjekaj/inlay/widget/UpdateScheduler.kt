@@ -13,9 +13,10 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import io.github.stivengjekaj.inlay.plugins.Plugins
 import java.util.concurrent.TimeUnit
 
-/** Turns an [UpdatePlan] into one alarm, two kinds of work, and one receiver. Each part that no widget needs stops. */
+/** Turns an [UpdatePlan] into one alarm, two kinds of work, one receiver, and the plugin connections. Each part that no widget needs stops. */
 object UpdateScheduler {
     private const val PERIODIC = "inlay-widgets-periodic"
     private const val CALENDAR = "inlay-widgets-calendar"
@@ -54,5 +55,7 @@ object UpdateScheduler {
         } else {
             work.cancelUniqueWork(CALENDAR)
         }
+
+        Plugins.sync(app, plan.plugins)
     }
 }

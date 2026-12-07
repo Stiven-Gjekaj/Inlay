@@ -44,7 +44,8 @@ class GalleryActions(
     val onCopyText: (String) -> Unit = {},
     val onImportFile: () -> Unit = {},
     val onPaste: () -> Unit = {},
-    val onTheme: () -> Unit = {}
+    val onTheme: () -> Unit = {},
+    val onPlugins: () -> Unit = {}
 )
 
 /** The widgets of the person, then the samples. */
@@ -97,6 +98,7 @@ fun GalleryScreen(
                     TextButton(onClick = actions.onImportFile) { Text("Import a file") }
                     TextButton(onClick = actions.onPaste) { Text("Paste a text") }
                     TextButton(onClick = actions.onTheme) { Text("Theme") }
+                    TextButton(onClick = actions.onPlugins) { Text("Plugins") }
                 }
             }
         }

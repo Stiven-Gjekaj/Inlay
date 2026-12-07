@@ -36,6 +36,8 @@ import io.github.stivengjekaj.inlay.gallery.GalleryScreen
 import io.github.stivengjekaj.inlay.gallery.PinResultReceiver
 import io.github.stivengjekaj.inlay.gallery.SampleCatalog
 import io.github.stivengjekaj.inlay.media.MediaStore
+import io.github.stivengjekaj.inlay.plugins.PluginStore
+import io.github.stivengjekaj.inlay.plugins.PluginsScreen
 import io.github.stivengjekaj.inlay.render.AssetFontProvider
 import io.github.stivengjekaj.inlay.render.FileImageProvider
 import io.github.stivengjekaj.inlay.render.WidgetRenderer
@@ -51,6 +53,7 @@ import io.github.stivengjekaj.inlay.share.ShareSettingsSection
 import io.github.stivengjekaj.inlay.share.ShareText
 import io.github.stivengjekaj.inlay.share.WidgetPackage
 import io.github.stivengjekaj.inlay.sources.ThemeSource
+import io.github.stivengjekaj.inlay.sources.plugin.PluginRegistry
 import io.github.stivengjekaj.inlay.spec.Binder
 import io.github.stivengjekaj.inlay.spec.WidgetSpec
 import io.github.stivengjekaj.inlay.spec.namespaces
@@ -70,6 +73,9 @@ class MainActivity : ComponentActivity() {
 
     /** True while the theme screen shows. */
     private var theming by mutableStateOf(false)
+
+    /** True while the plugins screen shows. */
+    private var pluginsOpen by mutableStateOf(false)
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -148,7 +154,21 @@ class MainActivity : ComponentActivity() {
                 val background = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
                 val model = editing
                 val shared = importing
-                if (theming) {
+                if (pluginsOpen) {
+                    BackHandler { pluginsOpen = false }
+                    Surface(background, color = MaterialTheme.colorScheme.background) {
+                        PluginsScreen(
+                            plugins = remember { PluginRegistry(this@MainActivity).find() },
+                            enabled = remember { PluginStore.of(this@MainActivity).enabled() },
+                            onToggle = { ns, on ->
+                                PluginStore.of(this@MainActivity).setEnabled(ns, on)
+                                val app = applicationContext
+                                lifecycleScope.launch(Dispatchers.Default) { WidgetUpdater.updateAll(app) }
+                            },
+                            onBack = { pluginsOpen = false }
+                        )
+                    }
+                } else if (theming) {
                     BackHandler { theming = false }
                     Surface(background, color = MaterialTheme.colorScheme.background) {
                         ThemeScreen(
@@ -217,6 +237,7 @@ class MainActivity : ComponentActivity() {
                             },
                             onImportFile = { pickPackage.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) },
                             onTheme = { theming = true },
+                            onPlugins = { pluginsOpen = true },
                             onPaste = {
                                 val clip = getSystemService(android.content.ClipboardManager::class.java).primaryClip
                                 val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this@MainActivity)?.toString()

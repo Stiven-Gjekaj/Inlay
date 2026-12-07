@@ -55,4 +55,17 @@ class UpdatePlanTest {
         assertEquals(180_000L, nextMinute(125_000L))
         assertEquals(180_000L, nextMinute(120_000L))
     }
+
+    @Test
+    fun pluginNamespaces() {
+        val plan = planFor(
+            listOf(
+                spec(TextLayer("t", frame, text = "{plugin.moon.phase} {plugin.tide.height}", size = 10f, color = ink)),
+                spec(RectLayer("r", frame, bindings = mapOf("visible" to "plugin.moon.available")))
+            )
+        )
+        assertEquals(setOf("moon", "tide"), plan.plugins)
+        assertEquals(true, plan.periodic)
+        assertEquals(emptySet<String>(), planFor(listOf(spec(TextLayer("t", frame, text = "{battery.level}", size = 10f, color = ink)))).plugins)
+    }
 }

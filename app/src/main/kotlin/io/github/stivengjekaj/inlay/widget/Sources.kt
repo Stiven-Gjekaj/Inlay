@@ -1,6 +1,7 @@
 package io.github.stivengjekaj.inlay.widget
 
 import android.content.Context
+import io.github.stivengjekaj.inlay.plugins.Plugins
 import io.github.stivengjekaj.inlay.sources.BatterySource
 import io.github.stivengjekaj.inlay.sources.CalendarSource
 import io.github.stivengjekaj.inlay.sources.DataSource
@@ -19,6 +20,7 @@ object Sources {
             ThemeSource({ ThemeStore.of(app).load() }, { ThemeSource.wallpaperColors(app) })
         )
         if (calendar) list += CalendarSource.of(app)
+        list += Plugins.source(app)
         return Snapshot(list)
     }
 }
