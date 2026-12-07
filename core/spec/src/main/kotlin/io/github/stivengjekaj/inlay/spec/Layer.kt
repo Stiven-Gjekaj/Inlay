@@ -1,0 +1,115 @@
+package io.github.stivengjekaj.inlay.spec
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+/** A rectangle in design units. [rotation] is in degrees, clockwise, around the center. */
+@Serializable
+data class Frame(val x: Float, val y: Float, val width: Float, val height: Float, val rotation: Float = 0f)
+
+@Serializable
+sealed interface Layer {
+    val id: String
+    val frame: Frame
+    val opacity: Float
+    val visible: Boolean
+}
+
+/** A native layer is a view on top of the bitmap. The renderer does not draw it. */
+val Layer.isNative: Boolean get() = this is ClockLayer || this is TapLayer
+
+@Serializable
+@SerialName("rect")
+data class RectLayer(
+    override val id: String,
+    override val frame: Frame,
+    override val opacity: Float = 1f,
+    override val visible: Boolean = true,
+    val fill: Fill? = null,
+    val stroke: Stroke? = null,
+    val cornerRadius: Float = 0f
+) : Layer
+
+@Serializable
+@SerialName("ellipse")
+data class EllipseLayer(
+    override val id: String,
+    override val frame: Frame,
+    override val opacity: Float = 1f,
+    override val visible: Boolean = true,
+    val fill: Fill? = null,
+    val stroke: Stroke? = null
+) : Layer
+
+@Serializable
+enum class TextAlign {
+    @SerialName("start")
+    START,
+
+    @SerialName("center")
+    CENTER,
+
+    @SerialName("end")
+    END
+}
+
+/** [size] is the text size in design units. */
+@Serializable
+@SerialName("text")
+data class TextLayer(
+    override val id: String,
+    override val frame: Frame,
+    override val opacity: Float = 1f,
+    override val visible: Boolean = true,
+    val text: String,
+    val size: Float,
+    val color: ArgbColor,
+    val align: TextAlign = TextAlign.START,
+    val font: String = "inter"
+) : Layer
+
+/** The frames of the children are relative to the frame of the group. */
+@Serializable
+@SerialName("group")
+data class GroupLayer(
+    override val id: String,
+    override val frame: Frame,
+    override val opacity: Float = 1f,
+    override val visible: Boolean = true,
+    val children: List<Layer> = emptyList()
+) : Layer
+
+/** A native clock text. [format] uses the patterns of android.text.format.DateFormat. */
+@Serializable
+@SerialName("clock")
+data class ClockLayer(
+    override val id: String,
+    override val frame: Frame,
+    override val opacity: Float = 1f,
+    override val visible: Boolean = true,
+    val format: String,
+    val size: Float,
+    val color: ArgbColor
+) : Layer
+
+/** A native area that does [action] when the person taps it. */
+@Serializable
+@SerialName("tap")
+data class TapLayer(
+    override val id: String,
+    override val frame: Frame,
+    override val opacity: Float = 1f,
+    override val visible: Boolean = true,
+    val action: TapAction
+) : Layer
+
+@Serializable
+sealed interface TapAction {
+    @Serializable
+    @SerialName("open_inlay")
+    data object OpenInlay : TapAction
+
+    @Serializable
+    @SerialName("open_app")
+    data class OpenApp(val packageName: String) : TapAction
+}
