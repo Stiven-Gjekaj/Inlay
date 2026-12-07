@@ -91,4 +91,10 @@ object UpdateMath {
 
     /** True when the last automatic check is a day old or more. */
     fun checkIsDue(lastCheck: Long, now: Long): Boolean = now - lastCheck >= 24 * 60 * 60 * 1000L || now < lastCheck
+
+    /**
+     * True when the APK may replace the installed app. [archive] is null when Android cannot read the certificates of
+     * the APK. Then the installer of Android checks them, and it refuses a different signature.
+     */
+    fun sameSigners(installed: Set<String>, archive: Set<String>?): Boolean = archive == null || (archive.isNotEmpty() && archive == installed)
 }

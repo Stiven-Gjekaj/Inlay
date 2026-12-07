@@ -98,4 +98,12 @@ class UpdateMathTest {
 
     @Test
     fun clockBackwardsMakesCheckDue() = assertTrue(UpdateMath.checkIsDue(lastCheck = 2000, now = 1000))
+
+    @Test
+    fun signersMustMatch() {
+        assertTrue(UpdateMath.sameSigners(setOf("a"), setOf("a")))
+        assertFalse(UpdateMath.sameSigners(setOf("a"), setOf("b")))
+        assertFalse(UpdateMath.sameSigners(setOf("a"), emptySet()))
+        assertTrue(UpdateMath.sameSigners(setOf("a"), null))
+    }
 }
