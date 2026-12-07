@@ -127,4 +127,30 @@ Status: done. Release 0.3.0 waits for the push and the tag of the owner.
 
 Plan: [docs/superpowers/plans/2026-12-08-m4-full-drawing.md](docs/superpowers/plans/2026-12-08-m4-full-drawing.md).
 
-Status: in progress.
+Decisions:
+
+- D17. New kinds (path, image) and effects (shadow, blend, filter, blur,
+  backdrop blur, mask) are optional fields. `schemaVersion` stays 1, and the
+  M1 to M3 golden images still pass.
+- D18. Blur is a pure Kotlin box blur (three passes, fixed point channels),
+  because `RenderEffect` works on views only. Only top-level layers blur.
+- D19. A shadow uses `Paint.setShadowLayer` on the software Canvas. A picture
+  gets its shadow from an opaque shape under it.
+- D20. A mask group uses its first child as the mask (`DST_IN`).
+- D21. Imported pictures are WebP files named by the SHA-256 of the source
+  bytes, at most 2048 px on the long side. Imported fonts are named the same
+  way, and the app checks them with `Typeface.Builder` and the file magic.
+- D22. Inlay bundles eight SIL OFL fonts, the same as Margin.
+
+Measured on the emulator `inlay_api36`:
+
+- Unit tests: `:core:render` 41 (with 16 golden images), `:feature:editor`
+  30, `MediaStoreTest` 5. 0 failures.
+- The "Showcase" sample drew the radial background, the sweep ring, the star
+  with its shadow, the frosted card over three stripes, and the gradient text
+  in Fraunces. The home screen widget matched the gallery preview.
+- "+ Picture" opened the photo picker. The chosen picture became
+  `files/images/445c57a8bb6669a4.webp`, and the editor showed it with rounded
+  corners.
+
+Status: done. Release 0.4.0 waits for the push and the tag of the owner.
