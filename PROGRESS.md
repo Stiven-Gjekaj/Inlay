@@ -28,4 +28,33 @@ Each milestone ends with a release. Each milestone has its own plan in
 
 Plan: [docs/superpowers/plans/2026-12-07-m1-first-pixel.md](docs/superpowers/plans/2026-12-07-m1-first-pixel.md).
 
-Status: planned.
+Decisions:
+
+- D1. Versions match Margin, so that both apps build with the same toolchain.
+- D2. No Hilt in M1. The object graph is four classes.
+- D3. M1 scales the design by one factor on both axes and centers it. Resize
+  rules for each layer come with the editor in M3.
+- D4. M1 places native layers at the top level only. A native layer inside a
+  group is ignored.
+- D5. The auto-updater comes in M1, so that 0.1.0 can update itself.
+- D6. The renderer draws in design units under one canvas transform. Native
+  views round each edge to whole pixels, so they can differ from the drawing
+  by at most 0.5 px.
+- D7. Inter is the only bundled font in M1. A native clock uses the system
+  font, because RemoteViews has no font setter on Android 12.
+
+Measured on the emulator `inlay_api36` (Pixel 6, Android 16, API 36):
+
+- Unit tests: 12 in `:core:spec`, 16 in `:core:render` (5 golden images),
+  9 in `:core:remote`, 6 in `:app`. Instrumented tests: 4 in `:core:remote`.
+  0 failures.
+- `appliedRemoteViewsMatchesRenderer`: the applied RemoteViews and the renderer
+  bitmap agree within the golden tolerance at 600x300 px.
+- Each of the three samples went on the home screen with "Place on home
+  screen". The screenshots match the gallery previews. The native clock
+  changed from 23:19 to 23:20 with no update from the app.
+- A resize of the battery pill from 4x2 to 2x1 drew it again at the new size.
+  `dumpsys appwidget` gave `views_bitmap_memory` of 4571744 bytes before and
+  1026864 bytes after.
+
+Status: in progress (the auto-updater and the release are next).
