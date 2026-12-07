@@ -91,6 +91,26 @@ data class TextLayer(
     val font: String = "inter"
 ) : Layer
 
+/**
+ * A free shape from SVG path data. The data is in a view box of [viewWidth] by [viewHeight], and the renderer
+ * scales the view box to the frame.
+ */
+@Serializable
+@SerialName("path")
+data class PathLayer(
+    override val id: String,
+    override val frame: Frame,
+    override val opacity: Float = 1f,
+    override val visible: Boolean = true,
+    override val bindings: Map<String, String> = emptyMap(),
+    override val resize: Resize = Resize.SCALE,
+    val data: String,
+    val viewWidth: Float = 100f,
+    val viewHeight: Float = 100f,
+    val fill: Fill? = null,
+    val stroke: Stroke? = null
+) : Layer
+
 /** The frames of the children are relative to the frame of the group. */
 @Serializable
 @SerialName("group")

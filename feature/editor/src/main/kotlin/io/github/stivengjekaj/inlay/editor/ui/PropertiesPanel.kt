@@ -27,6 +27,7 @@ import io.github.stivengjekaj.inlay.spec.EllipseLayer
 import io.github.stivengjekaj.inlay.spec.Fill
 import io.github.stivengjekaj.inlay.spec.GroupLayer
 import io.github.stivengjekaj.inlay.spec.Layer
+import io.github.stivengjekaj.inlay.spec.PathLayer
 import io.github.stivengjekaj.inlay.spec.RectLayer
 import io.github.stivengjekaj.inlay.spec.Resize
 import io.github.stivengjekaj.inlay.spec.Stop
@@ -153,6 +154,12 @@ fun PropertiesPanel(state: EditorState, model: EditorModel) {
                 }
             }
 
+            is PathLayer -> {
+                FillEditor(layer.fill, bindingOf("fill.color"), { bind("fill.color", it) }) { fill -> change { (it as PathLayer).copy(fill = fill) } }
+                StrokeEditor(layer.stroke) { s -> change { (it as PathLayer).copy(stroke = s) } }
+                PathDataEditor(layer) { data -> change { (it as PathLayer).copy(data = data) } }
+            }
+
             is GroupLayer -> Text("A group moves its layers together.", style = MaterialTheme.typography.bodyMedium)
         }
     }
@@ -211,4 +218,27 @@ private fun StrokeEditor(stroke: Stroke?, onStroke: (Stroke?) -> Unit) {
         NumberField("Outline width", stroke.width, { onStroke(stroke.copy(width = it.coerceAtLeast(0f))) })
         ColorField("Outline color", stroke.color, { onStroke(stroke.copy(color = it)) })
     }
+}
+
+@Composable
+private fun PathDataEditor(layer: PathLayer, onData: (String) -> Unit) {
+    Text("Shape", style = MaterialTheme.typography.labelLarge)
+    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        io.github.stivengjekaj.inlay.editor.PathPresets.all.forEach { (name, data) ->
+            androidx.compose.material3.FilterChip(selected = layer.data == data, onClick = { onData(data) }, label = { Text(name) })
+        }
+    }
+    var text by remember(layer.id) { mutableStateOf(layer.data) }
+    val ok = io.github.stivengjekaj.inlay.render.PathCache.parse(text) != null
+    OutlinedTextField(
+        value = text,
+        onValueChange = { t ->
+            text = t
+            if (io.github.stivengjekaj.inlay.render.PathCache.parse(t) != null) onData(t)
+        },
+        label = { Text("SVG path data, in a ${formatNumber(layer.viewWidth)} by ${formatNumber(layer.viewHeight)} box") },
+        isError = !ok,
+        supportingText = { Text(if (ok) "M, L, C, Q, A, and Z, as in SVG." else "This path data does not parse.") },
+        modifier = Modifier.fillMaxWidth()
+    )
 }

@@ -8,6 +8,7 @@ import io.github.stivengjekaj.inlay.spec.Fill
 import io.github.stivengjekaj.inlay.spec.Frame
 import io.github.stivengjekaj.inlay.spec.GroupLayer
 import io.github.stivengjekaj.inlay.spec.Layer
+import io.github.stivengjekaj.inlay.spec.PathLayer
 import io.github.stivengjekaj.inlay.spec.RectLayer
 import io.github.stivengjekaj.inlay.spec.Resize
 import io.github.stivengjekaj.inlay.spec.Stop
@@ -121,4 +122,14 @@ class ShapeRenderTest {
         assertEquals(amber.argb, bmp.getPixel(10, 10))
         assertEquals(amber.argb, bmp.getPixel(1, 1))
     }
+
+    @Test
+    fun pathStarStroke() {
+        val star = "M50,5 L61,38 L95,38 L67,59 L78,92 L50,72 L22,92 L33,59 L5,38 L39,38 Z"
+        val s = spec(PathLayer("star", Frame(10f, 10f, 80f, 80f), data = star, fill = Fill.Solid(amber), stroke = Stroke(3f, ink)))
+        Golden.assertMatches(renderer.render(s, 200, 200), "path_star_stroke")
+    }
+
+    @Test
+    fun badPathDataDrawsNothing() = assertAllTransparent(spec(PathLayer("bad", Frame(0f, 0f, 100f, 100f), data = "M 10 Q", fill = Fill.Solid(ink))))
 }

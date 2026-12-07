@@ -87,6 +87,8 @@ object Binder {
             )
 
             is TapLayer -> layer.copy(frame = frame, opacity = opacity, visible = visible)
+
+            is PathLayer -> layer.copy(frame = frame, opacity = opacity, visible = visible, fill = b.fill(layer.fill), stroke = b.stroke(layer.stroke))
         }
     }
 

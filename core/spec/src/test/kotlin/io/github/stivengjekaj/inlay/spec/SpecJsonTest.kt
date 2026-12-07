@@ -119,4 +119,16 @@ class SpecJsonTest {
         )
         assertEquals(s, SpecJson.decode(SpecJson.encode(s)))
     }
+
+    @Test
+    fun pathRoundTrip() {
+        val s = WidgetSpec(
+            id = "p",
+            name = "p",
+            designWidth = 10f,
+            designHeight = 10f,
+            layers = listOf(PathLayer("p", Frame(0f, 0f, 10f, 10f), data = "M0,0 L10,10 Z", viewWidth = 10f, viewHeight = 10f, fill = Fill.Solid(ink)))
+        )
+        assertEquals(s, SpecJson.decode(SpecJson.encode(s)))
+    }
 }

@@ -2,6 +2,8 @@ package io.github.stivengjekaj.inlay.render
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Matrix
+import android.graphics.Path
 import android.graphics.Typeface
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withSave
@@ -10,6 +12,7 @@ import io.github.stivengjekaj.inlay.spec.EllipseLayer
 import io.github.stivengjekaj.inlay.spec.Frame
 import io.github.stivengjekaj.inlay.spec.GroupLayer
 import io.github.stivengjekaj.inlay.spec.Layer
+import io.github.stivengjekaj.inlay.spec.PathLayer
 import io.github.stivengjekaj.inlay.spec.RectLayer
 import io.github.stivengjekaj.inlay.spec.TapLayer
 import io.github.stivengjekaj.inlay.spec.TextLayer
@@ -68,6 +71,14 @@ class WidgetRenderer(private val fonts: FontProvider) {
                 is TextLayer -> TextDrawing.draw(this, layer, fonts.typeface(layer.font))
 
                 is GroupLayer -> layer.children.forEach { drawLayer(this, it) }
+
+                is PathLayer -> PathCache.parse(layer.data)?.let { source ->
+                    val path = Path(source).apply {
+                        transform(Matrix().apply { setScale(f.width / layer.viewWidth.coerceAtLeast(0.01f), f.height / layer.viewHeight.coerceAtLeast(0.01f)) })
+                    }
+                    layer.fill?.let { drawPath(path, Paints.fill(it, f.width, f.height)) }
+                    layer.stroke?.let { drawPath(path, Paints.stroke(it)) }
+                }
 
                 is ClockLayer, is TapLayer -> Unit
             }
