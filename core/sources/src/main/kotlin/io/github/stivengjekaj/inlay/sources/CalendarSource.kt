@@ -1,0 +1,81 @@
+package io.github.stivengjekaj.inlay.sources
+
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.database.Cursor
+import android.provider.CalendarContract
+import io.github.stivengjekaj.inlay.expr.Value
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Locale
+
+/** One event of the device calendars. */
+data class Event(val title: String, val begin: Long, val end: Long, val allDay: Boolean)
+
+/**
+ * The next events of the device calendars, read only. [query] gives null when the person did not grant the
+ * calendar permission. Then the source gives no events, and calendar.permission is false.
+ */
+class CalendarSource(private val query: () -> Cursor?, private val now: () -> Long = System::currentTimeMillis) : DataSource {
+    override val namespace = "calendar"
+
+    override fun values(): Map<String, Value> {
+        val t = now()
+        val cursor = query()
+        val events = cursor?.use { eventsFrom(it, t) }.orEmpty()
+        return buildMap {
+            put("calendar.permission", Value.Bool(cursor != null))
+            put("calendar.count", Value.Num(events.size.toDouble()))
+            events.getOrNull(0)?.let { putEvent("calendar.next", it, t) }
+            events.getOrNull(1)?.let { putEvent("calendar.next2", it, t) }
+        }
+    }
+
+    private fun MutableMap<String, Value>.putEvent(prefix: String, e: Event, now: Long) {
+        put("$prefix.title", Value.Str(e.title))
+        put("$prefix.begin", Value.Num(e.begin.toDouble()))
+        put("$prefix.end", Value.Num(e.end.toDouble()))
+        put("$prefix.allDay", Value.Bool(e.allDay))
+        put("$prefix.minutesUntil", Value.Num(((e.begin - now).coerceAtLeast(0) / 60_000).toDouble()))
+        put("$prefix.time", Value.Str(if (e.allDay) "All day" else timeText(e.begin)))
+    }
+
+    private fun timeText(millis: Long): String = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault())
+        .format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(Locale.getDefault()))
+
+    companion object {
+        private val PROJECTION = arrayOf(
+            CalendarContract.Instances.TITLE,
+            CalendarContract.Instances.BEGIN,
+            CalendarContract.Instances.END,
+            CalendarContract.Instances.ALL_DAY
+        )
+        private const val WEEK = 7L * 24 * 60 * 60 * 1000
+
+        /** The events that have not ended, sorted by begin. */
+        fun eventsFrom(cursor: Cursor, now: Long): List<Event> {
+            val title = cursor.getColumnIndex("title")
+            val begin = cursor.getColumnIndex("begin")
+            val end = cursor.getColumnIndex("end")
+            val allDay = cursor.getColumnIndex("allDay")
+            val out = mutableListOf<Event>()
+            while (cursor.moveToNext()) {
+                val e = Event(cursor.getString(title).orEmpty(), cursor.getLong(begin), cursor.getLong(end), cursor.getInt(allDay) != 0)
+                if (e.end > now) out += e
+            }
+            return out.sortedBy { it.begin }
+        }
+
+        fun of(context: Context): CalendarSource = CalendarSource({
+            if (context.checkSelfPermission(Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED) {
+                null
+            } else {
+                val now = System.currentTimeMillis()
+                runCatching { CalendarContract.Instances.query(context.contentResolver, PROJECTION, now - WEEK, now + WEEK) }.getOrNull()
+            }
+        })
+    }
+}
