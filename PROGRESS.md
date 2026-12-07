@@ -63,4 +63,31 @@ Status: done. Release 0.1.0 waits for the push and the tag of the owner.
 
 Plan: [docs/superpowers/plans/2026-12-08-m2-live-data.md](docs/superpowers/plans/2026-12-08-m2-live-data.md).
 
-Status: in progress.
+Decisions:
+
+- D8. A layer has a `bindings` map, and a text holds `{expression}` parts.
+  The Binder makes a plain spec for each update, so the renderer does not
+  change. `schemaVersion` stays 1, because M1 readers ignore the new field.
+- D9. A binding that fails keeps the constant value. A widget never fails
+  because of a binding.
+- D10. A text binding replaces the text parts of its layer.
+- D11. One minute alarm for all widgets (`setWindow`, inexact), set again
+  after each update. The battery uses the power broadcasts and the 15 minute
+  fallback, because Android sends the battery level only to running apps.
+  The calendar uses a WorkManager content trigger.
+- D12. A widget update runs in `goAsync` on a background thread.
+
+Measured on the emulator `inlay_api36`:
+
+- Unit tests: 30 in `:core:expr`, 25 in `:core:spec`, 10 in
+  `:core:sources`, 13 in `:app` (github flavor). 0 failures.
+- The minute bar showed 23:40 with the bar at 40 of 59, and the next
+  minute alarm in `dumpsys alarm` moved from 23:41:00 to 23:42:00 after the
+  tick. Android widened the window to about 40 s for a background app.
+- After `dumpsys battery set level 15`, both battery pills showed 15% at the
+  next tick. After `dumpsys battery set status 3`, the fill turned red.
+- With one test event 45 minutes ahead, "Next event" showed "Design review"
+  and "in 44 min". Inlay asked for the calendar permission before it placed
+  the widget.
+
+Status: done. Release 0.2.0 waits for the push and the tag of the owner.
