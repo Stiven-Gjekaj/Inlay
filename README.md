@@ -58,7 +58,7 @@ These are the goals of the design. The changelog tells which ones work now.
   weather
 - Plugin apps that add new sources
 - A small expression language, for example "red when the battery is under
-  20 percent"
+  20 percent". See [docs/expressions.md](docs/expressions.md)
 
 **Hybrid renderer**
 - The drawn layers become one bitmap at the exact size of the widget
