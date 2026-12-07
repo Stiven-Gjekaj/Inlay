@@ -35,8 +35,10 @@ people write. These are in scope:
   did not turn on, but still sends values to a widget.
 - A widget that shows private data, such as calendar events or the song that
   plays, on the lock screen against the settings of the device.
-- A fault that sends data off the device. The only network use of the app is
-  the optional weather source.
+- A fault that sends data off the device. The app uses the network only for
+  the optional weather source and for the update check.
+- An update that installs an APK from a place other than the releases of this
+  repository, or an APK with a different signing certificate.
 
 ## What is out of scope
 
