@@ -13,6 +13,16 @@ sealed interface Fill {
     @Serializable
     @SerialName("linear")
     data class Linear(val angle: Float, val stops: List<Stop>) : Fill
+
+    /** [cx] and [cy] are parts of the frame size. [radius] is a part of the longer side of the frame. */
+    @Serializable
+    @SerialName("radial")
+    data class Radial(val cx: Float = 0.5f, val cy: Float = 0.5f, val radius: Float = 0.5f, val stops: List<Stop>) : Fill
+
+    /** A gradient around a center. [angle] turns the start of the gradient clockwise, in degrees. */
+    @Serializable
+    @SerialName("sweep")
+    data class Sweep(val cx: Float = 0.5f, val cy: Float = 0.5f, val angle: Float = 0f, val stops: List<Stop>) : Fill
 }
 
 /** [offset] is from 0 to 1 along the gradient. */

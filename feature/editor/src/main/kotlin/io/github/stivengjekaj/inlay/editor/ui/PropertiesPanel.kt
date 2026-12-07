@@ -169,10 +169,14 @@ private fun FillEditor(fill: Fill?, colorBinding: String?, onBinding: (String?) 
         null -> "none"
         is Fill.Solid -> "solid"
         is Fill.Linear -> "linear"
+        is Fill.Radial -> "radial"
+        is Fill.Sweep -> "sweep"
     }
     val first = when (fill) {
         is Fill.Solid -> fill.color
         is Fill.Linear -> fill.stops.firstOrNull()?.color ?: Palette[2]
+        is Fill.Radial -> fill.stops.firstOrNull()?.color ?: Palette[2]
+        is Fill.Sweep -> fill.stops.firstOrNull()?.color ?: Palette[2]
         null -> Palette[2]
     }
     ChoiceRow(listOf("none" to "None", "solid" to "Color", "linear" to "Gradient"), kind) { k ->
@@ -195,7 +199,7 @@ private fun FillEditor(fill: Fill?, colorBinding: String?, onBinding: (String?) 
             NumberField("Angle (degrees)", fill.angle, { onFill(fill.copy(angle = it)) })
         }
 
-        null -> Unit
+        else -> Unit
     }
 }
 

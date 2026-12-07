@@ -101,4 +101,24 @@ class ShapeRenderTest {
         )
         Golden.assertMatches(renderer.render(s, 400, 200), "stretch_background")
     }
+
+    @Test
+    fun radialFill() {
+        val s = spec(RectLayer("r", Frame(0f, 0f, 100f, 100f), fill = Fill.Radial(0.5f, 0.5f, 0.5f, listOf(Stop(0f, amber), Stop(1f, ink)))))
+        Golden.assertMatches(renderer.render(s, 200, 200), "radial_fill")
+    }
+
+    @Test
+    fun sweepFill() {
+        val s =
+            spec(EllipseLayer("e", Frame(0f, 0f, 100f, 100f), fill = Fill.Sweep(0.5f, 0.5f, -90f, listOf(Stop(0f, amber), Stop(0.5f, paper), Stop(1f, amber)))))
+        Golden.assertMatches(renderer.render(s, 200, 200), "sweep_fill")
+    }
+
+    @Test
+    fun radialWithOneStop() {
+        val bmp = renderer.render(spec(RectLayer("r", Frame(0f, 0f, 100f, 100f), fill = Fill.Radial(stops = listOf(Stop(0f, amber))))), 20, 20)
+        assertEquals(amber.argb, bmp.getPixel(10, 10))
+        assertEquals(amber.argb, bmp.getPixel(1, 1))
+    }
 }

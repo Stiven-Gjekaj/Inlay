@@ -104,4 +104,19 @@ class SpecJsonTest {
             )
         }
     }
+
+    @Test
+    fun radialAndSweepRoundTrip() {
+        val s = WidgetSpec(
+            id = "g",
+            name = "g",
+            designWidth = 10f,
+            designHeight = 10f,
+            layers = listOf(
+                RectLayer("r", Frame(0f, 0f, 10f, 10f), fill = Fill.Radial(0.3f, 0.4f, 0.6f, listOf(Stop(0f, white), Stop(1f, ink)))),
+                EllipseLayer("e", Frame(0f, 0f, 10f, 10f), fill = Fill.Sweep(angle = 90f, stops = listOf(Stop(0f, white), Stop(1f, ink))))
+            )
+        )
+        assertEquals(s, SpecJson.decode(SpecJson.encode(s)))
+    }
 }
