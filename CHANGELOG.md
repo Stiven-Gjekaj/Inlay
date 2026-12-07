@@ -13,6 +13,26 @@ Each big milestone of the build plan ends with a release. A tag such as
 `v0.1.0` builds the signed APKs and attaches them to a release on GitHub.
 [docs/releasing.md](docs/releasing.md) has the steps.
 
+## 0.3.0 (2026-12-08)
+
+The editor.
+
+- Design your own widgets. Tap **New widget**, or **Edit a copy** on a sample.
+- Add rectangles, ellipses, text, clocks, and tap areas. Tap a layer to select
+  it. Drag it to move it, or drag a corner to resize it. It snaps to the edges
+  and centers of the design and of the other layers.
+- The properties panel has the position, size, rotation, opacity, fill (a
+  color or a gradient), outline, corner radius, text, size, alignment, clock
+  format, and tap action. Tap **Bind** on a field to connect it to live data,
+  and **Source** to pick a value.
+- The layers panel shows, hides, moves, copies, and deletes layers.
+- Undo and redo, up to 100 steps.
+- Size presets for 2x1, 2x2, 4x1, 4x2, and 4x4 cells.
+- A layer can stretch to fill a widget that is wider or taller than the
+  design. A new widget has a card that stretches.
+- **My widgets** lists the widgets that you saved. **Save** changes each copy
+  on the home screen at once.
+
 ## 0.2.0 (2026-12-08)
 
 Live data.
