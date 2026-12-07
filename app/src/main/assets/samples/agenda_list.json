@@ -1,0 +1,20 @@
+{
+  "id": "agenda_list",
+  "name": "Agenda list",
+  "designWidth": 250,
+  "designHeight": 200,
+  "layers": [
+    {"type": "rect", "id": "card", "frame": {"x": 0, "y": 0, "width": 250, "height": 200}, "cornerRadius": 24, "resize": "stretch", "fill": {"type": "solid", "color": "#FF15171C"}},
+    {"type": "text", "id": "title", "frame": {"x": 18, "y": 14, "width": 140, "height": 26}, "text": "Agenda", "size": 18, "color": "#FFEEEAE0", "font": "fraunces"},
+    {"type": "text", "id": "count", "frame": {"x": 132, "y": 18, "width": 100, "height": 20}, "text": "{calendar.events.count} soon", "size": 12, "color": "#FF9A9CA3", "align": "end",
+     "bindings": {"visible": "calendar.permission"}},
+    {"type": "text", "id": "empty", "frame": {"x": 18, "y": 90, "width": 214, "height": 20}, "text": "Nothing in the next 7 days", "size": 13, "color": "#FF9A9CA3", "align": "center",
+     "bindings": {"visible": "calendar.events.count == 0"}},
+    {"type": "list", "id": "events", "frame": {"x": 6, "y": 46, "width": 238, "height": 146}, "resize": "stretch", "source": "calendar.events", "rowHeight": 36, "divider": "#22FFFFFF",
+     "row": [
+       {"type": "rect", "id": "dot", "frame": {"x": 12, "y": 15, "width": 6, "height": 6}, "cornerRadius": 3, "fill": {"type": "solid", "color": "#FFF4B23E"}},
+       {"type": "text", "id": "time", "frame": {"x": 26, "y": 8, "width": 66, "height": 20}, "text": "{item.time}", "size": 12, "color": "#FF9A9CA3"},
+       {"type": "text", "id": "name", "frame": {"x": 94, "y": 8, "width": 136, "height": 20}, "text": "{item.title}", "size": 14, "color": "#FFEEEAE0"}
+     ]}
+  ]
+}

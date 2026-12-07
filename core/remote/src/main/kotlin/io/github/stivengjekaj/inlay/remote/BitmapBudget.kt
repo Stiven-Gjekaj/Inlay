@@ -22,16 +22,18 @@ object BitmapBudget {
     /**
      * The sizes to render, from largest to smallest, while their sum fits in [limitBytes]. When the largest size
      * alone does not fit, it is the only size, scaled down by the same factor on both axes until it fits.
+     * [extraBytes] are the other bitmaps of one size, such as the rows of its lists.
      */
-    fun fit(sizes: List<BitmapSize>, limitBytes: Long): List<BitmapSize> {
+    fun fit(sizes: List<BitmapSize>, limitBytes: Long, extraBytes: (BitmapSize) -> Long = { 0L }): List<BitmapSize> {
         val clean = sizes.map { BitmapSize(max(1, it.widthPx), max(1, it.heightPx)) }.distinct().sortedByDescending { it.bytes }
         if (clean.isEmpty()) return emptyList()
         val kept = mutableListOf<BitmapSize>()
         var used = 0L
         for (size in clean) {
-            if (used + size.bytes <= limitBytes) {
+            val cost = size.bytes + extraBytes(size)
+            if (used + cost <= limitBytes) {
                 kept += size
-                used += size.bytes
+                used += cost
             }
         }
         return kept.ifEmpty { listOf(scaleDown(clean.first(), limitBytes)) }

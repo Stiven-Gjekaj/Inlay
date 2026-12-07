@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.stivengjekaj.inlay.editor.EditorModel
 import io.github.stivengjekaj.inlay.editor.EditorState
+import io.github.stivengjekaj.inlay.editor.ListPresets
 import io.github.stivengjekaj.inlay.editor.effects
 import io.github.stivengjekaj.inlay.editor.kindName
 import io.github.stivengjekaj.inlay.editor.withBindings
@@ -31,6 +32,7 @@ import io.github.stivengjekaj.inlay.spec.Fit
 import io.github.stivengjekaj.inlay.spec.GroupLayer
 import io.github.stivengjekaj.inlay.spec.ImageLayer
 import io.github.stivengjekaj.inlay.spec.Layer
+import io.github.stivengjekaj.inlay.spec.ListLayer
 import io.github.stivengjekaj.inlay.spec.PathLayer
 import io.github.stivengjekaj.inlay.spec.RectLayer
 import io.github.stivengjekaj.inlay.spec.Resize
@@ -177,6 +179,30 @@ fun PropertiesPanel(
                 FillEditor(layer.fill, bindingOf("fill.color"), { bind("fill.color", it) }) { fill -> change { (it as PathLayer).copy(fill = fill) } }
                 StrokeEditor(layer.stroke) { s -> change { (it as PathLayer).copy(stroke = s) } }
                 PathDataEditor(layer) { data -> change { (it as PathLayer).copy(data = data) } }
+            }
+
+            is ListLayer -> {
+                var source by remember(layer.id) { mutableStateOf(layer.source) }
+                OutlinedTextField(
+                    value = source,
+                    onValueChange = { t ->
+                        source = t
+                        change { (it as ListLayer).copy(source = t.trim()) }
+                    },
+                    label = { Text("Source") },
+                    supportingText = { Text("A list of values, such as calendar.events. A row reads its item as item.title.") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                NumberField("Row height", layer.rowHeight, { v -> change { (it as ListLayer).copy(rowHeight = v.coerceIn(8f, 400f)) } })
+                Text("Row", style = MaterialTheme.typography.labelLarge)
+                ChoiceRow(ListPresets.names, "") { name ->
+                    change { (it as ListLayer).copy(row = ListPresets.rows(name, it.frame.width, it.rowHeight)) }
+                }
+                ChoiceRow(listOf(false to "No lines", true to "Lines between rows"), layer.divider != null) { on ->
+                    change { (it as ListLayer).copy(divider = if (on) ArgbColor(0x33FFFFFF) else null) }
+                }
+                layer.divider?.let { d -> ColorField("Line color", d, { c -> change { (it as ListLayer).copy(divider = c) } }) }
+                Text("The list scrolls on the home screen. It shows at most 20 rows.", style = MaterialTheme.typography.bodySmall)
             }
 
             is GroupLayer -> {

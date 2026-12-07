@@ -31,6 +31,12 @@ class CalendarSource(private val query: () -> Cursor?, private val now: () -> Lo
             put("calendar.count", Value.Num(events.size.toDouble()))
             events.getOrNull(0)?.let { putEvent("calendar.next", it, t) }
             events.getOrNull(1)?.let { putEvent("calendar.next2", it, t) }
+            val list = events.take(LIST_SIZE)
+            put("calendar.events.count", Value.Num(list.size.toDouble()))
+            list.forEachIndexed { i, e ->
+                putEvent("calendar.events.$i", e, t)
+                put("calendar.events.$i.day", Value.Str(dayText(e.begin)))
+            }
         }
     }
 
@@ -43,6 +49,9 @@ class CalendarSource(private val query: () -> Cursor?, private val now: () -> Lo
         put("$prefix.time", Value.Str(if (e.allDay) "All day" else timeText(e.begin)))
     }
 
+    private fun dayText(millis: Long): String = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault())
+        .format(DateTimeFormatter.ofPattern("EEE d", Locale.getDefault()))
+
     private fun timeText(millis: Long): String = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault())
         .format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(Locale.getDefault()))
 
@@ -54,6 +63,9 @@ class CalendarSource(private val query: () -> Cursor?, private val now: () -> Lo
             CalendarContract.Instances.ALL_DAY
         )
         private const val WEEK = 7L * 24 * 60 * 60 * 1000
+
+        /** The events in calendar.events, for a list layer. */
+        const val LIST_SIZE = 20
 
         /** The events that have not ended, sorted by begin. */
         fun eventsFrom(cursor: Cursor, now: Long): List<Event> {

@@ -17,6 +17,7 @@ import io.github.stivengjekaj.inlay.spec.Frame
 import io.github.stivengjekaj.inlay.spec.GroupLayer
 import io.github.stivengjekaj.inlay.spec.ImageLayer
 import io.github.stivengjekaj.inlay.spec.Layer
+import io.github.stivengjekaj.inlay.spec.ListLayer
 import io.github.stivengjekaj.inlay.spec.PathLayer
 import io.github.stivengjekaj.inlay.spec.RectLayer
 import io.github.stivengjekaj.inlay.spec.Shadow
@@ -171,7 +172,7 @@ class WidgetRenderer(private val fonts: FontProvider, private val images: ImageP
 
                 is ImageLayer -> images.image(layer.asset)?.let { bmp -> ImageDrawing.draw(this, bmp, layer, f, shadow) }
 
-                is ClockLayer, is TapLayer -> Unit
+                is ClockLayer, is TapLayer, is ListLayer -> Unit
             }
         }
     }

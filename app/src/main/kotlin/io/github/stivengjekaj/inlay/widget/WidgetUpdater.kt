@@ -13,6 +13,7 @@ import io.github.stivengjekaj.inlay.render.AssetFontProvider
 import io.github.stivengjekaj.inlay.render.FileImageProvider
 import io.github.stivengjekaj.inlay.render.WidgetRenderer
 import io.github.stivengjekaj.inlay.spec.Binder
+import io.github.stivengjekaj.inlay.spec.ListRows
 import io.github.stivengjekaj.inlay.spec.WidgetSpec
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -55,7 +56,8 @@ object WidgetUpdater {
         val builder = RemoteBuilder(app, renderer) { TapIntents.forAction(app, it) }
         appWidgetIds.forEach { id ->
             val spec: WidgetSpec = all[id] ?: store.specFor(id)
-            manager.updateAppWidget(id, builder.build(Binder.bind(spec, scope), sizesOf(manager.getAppWidgetOptions(id))))
+            val bound = Binder.bind(spec, scope)
+            manager.updateAppWidget(id, builder.build(bound, sizesOf(manager.getAppWidgetOptions(id)), ListRows.all(bound, scope)))
         }
         UpdateScheduler.apply(app, plan)
     }

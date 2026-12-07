@@ -19,12 +19,14 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import io.github.stivengjekaj.inlay.editor.ui.ListPreview
 import io.github.stivengjekaj.inlay.expr.Value
 import io.github.stivengjekaj.inlay.remote.nativeSlots
 import io.github.stivengjekaj.inlay.render.WidgetRenderer
 import io.github.stivengjekaj.inlay.render.placementFor
 import io.github.stivengjekaj.inlay.spec.Binder
 import io.github.stivengjekaj.inlay.spec.ClockLayer
+import io.github.stivengjekaj.inlay.spec.ListLayer
 import io.github.stivengjekaj.inlay.spec.TextAlign
 import io.github.stivengjekaj.inlay.spec.WidgetSpec
 
@@ -50,6 +52,7 @@ fun WidgetPreview(source: WidgetSpec, renderer: WidgetRenderer, scope: (String) 
             Image(bitmap = bitmap, contentDescription = spec.name)
             val now = remember { System.currentTimeMillis() }
             nativeSlots(spec, placement).forEach { slot ->
+                (slot.layer as? ListLayer)?.let { ListPreview(slot, it, scope, renderer) }
                 val layer = slot.layer as? ClockLayer ?: return@forEach
                 with(density) {
                     Text(

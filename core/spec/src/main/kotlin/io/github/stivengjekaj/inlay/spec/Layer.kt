@@ -33,7 +33,7 @@ enum class Resize {
 }
 
 /** A native layer is a view on top of the bitmap. The renderer does not draw it. */
-val Layer.isNative: Boolean get() = this is ClockLayer || this is TapLayer
+val Layer.isNative: Boolean get() = this is ClockLayer || this is TapLayer || this is ListLayer
 
 @Serializable
 @SerialName("rect")
@@ -204,6 +204,32 @@ data class ClockLayer(
     val color: ArgbColor,
     val align: TextAlign = TextAlign.START
 ) : Layer
+
+/**
+ * A native list that scrolls. It shows one row for each item of [source], at most [MAX_ROWS]. A source gives
+ * <source>.count and, for each item, <source>.<index>.<key>. The [row] layers read the keys of their item as
+ * item.<key>, and all other names as usual. Their frames are relative to the row, which is as wide as the list and
+ * [rowHeight] high.
+ */
+@Serializable
+@SerialName("list")
+data class ListLayer(
+    override val id: String,
+    override val frame: Frame,
+    override val opacity: Float = 1f,
+    override val visible: Boolean = true,
+    override val bindings: Map<String, String> = emptyMap(),
+    override val resize: Resize = Resize.SCALE,
+    val source: String,
+    val rowHeight: Float = 40f,
+    val row: List<Layer> = emptyList(),
+    /** A line of one design unit at the bottom of each row except the last. */
+    val divider: ArgbColor? = null
+) : Layer {
+    companion object {
+        const val MAX_ROWS = 20
+    }
+}
 
 /** A native area that does [action] when the person taps it. */
 @Serializable

@@ -98,7 +98,8 @@ fun EditorScreen(
                 LayerKind.ELLIPSE to "+ Ellipse",
                 LayerKind.TEXT to "+ Text",
                 LayerKind.CLOCK to "+ Clock",
-                LayerKind.TAP to "+ Tap area"
+                LayerKind.TAP to "+ Tap area",
+                LayerKind.LIST to "+ List"
             )
                 .forEach { (kind, label) -> OutlinedButton(onClick = { model.add(kind) }) { Text(label) } }
             onAddPicture?.let { pick -> OutlinedButton(onClick = pick) { Text("+ Picture") } }

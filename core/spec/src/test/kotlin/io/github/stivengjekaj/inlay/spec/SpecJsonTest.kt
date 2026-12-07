@@ -37,7 +37,15 @@ class SpecJsonTest {
             ),
             ClockLayer(id = "c", frame = Frame(100f, 50f, 100f, 30f), format = "HH:mm", size = 24f, color = white, align = TextAlign.END),
             TapLayer(id = "tap", frame = Frame(0f, 0f, 200f, 100f), action = TapAction.OpenApp("com.example")),
-            TapLayer(id = "tap2", frame = Frame(0f, 0f, 20f, 20f), action = TapAction.OpenInlay)
+            TapLayer(id = "tap2", frame = Frame(0f, 0f, 20f, 20f), action = TapAction.OpenInlay),
+            ListLayer(
+                id = "list",
+                frame = Frame(0f, 0f, 200f, 100f),
+                source = "calendar.events",
+                rowHeight = 30f,
+                row = listOf(TextLayer(id = "rt", frame = Frame(8f, 4f, 180f, 20f), text = "{item.title}", size = 12f, color = white)),
+                divider = ink
+            )
         )
     )
 
@@ -66,7 +74,7 @@ class SpecJsonTest {
     @Test
     fun nativeKinds() {
         val native = allKinds().layers.filter { it.isNative }.map { it.id }
-        assertEquals(listOf("c", "tap", "tap2"), native)
+        assertEquals(listOf("c", "tap", "tap2", "list"), native)
     }
 
     @Test

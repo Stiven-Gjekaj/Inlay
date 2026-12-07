@@ -33,7 +33,10 @@ object Binder {
         val own = layer.bindings.values.flatMap { parsed(it)?.let(Expr::references).orEmpty() }
         val parts = (layer as? TextLayer)?.let { t -> textParts(t.text).flatMap { parsed(it)?.let(Expr::references).orEmpty() } }.orEmpty()
         val children = (layer as? GroupLayer)?.children?.flatMap { layerReferences(it) }.orEmpty()
-        return (own + parts + children).toSet()
+        val list = (layer as? ListLayer)?.let { l ->
+            l.row.flatMap { layerReferences(it) }.filterNot { it.startsWith("item.") } + "${l.source}.count"
+        }.orEmpty()
+        return (own + parts + children + list).toSet()
     }
 
     private fun parsed(text: String): Node? = synchronized(cache) {
@@ -88,6 +91,8 @@ object Binder {
             )
 
             is TapLayer -> layer.copy(frame = frame, opacity = opacity, visible = visible)
+
+            is ListLayer -> layer.copy(frame = frame, opacity = opacity, visible = visible)
 
             is ImageLayer -> layer.copy(frame = frame, opacity = opacity, visible = visible, cornerRadius = b.num("cornerRadius", layer.cornerRadius))
 

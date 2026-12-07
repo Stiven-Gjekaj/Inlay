@@ -102,4 +102,15 @@ class BinderTest {
         val t = Binder.bind(s, scope("theme.headingFont" to Value.Str("fraunces"))).layers.single() as TextLayer
         assertEquals("fraunces", t.font)
     }
+
+    @Test
+    fun listReferencesSourceButNotItems() {
+        val list = ListLayer(
+            "l",
+            frame,
+            source = "calendar.events",
+            row = listOf(TextLayer("t", frame, text = "{item.title} {theme.accent}", size = 10f, color = ink))
+        )
+        assertEquals(setOf("calendar.events.count", "theme.accent"), Binder.references(spec(list)))
+    }
 }

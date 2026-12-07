@@ -10,6 +10,7 @@ import io.github.stivengjekaj.inlay.spec.Frame
 import io.github.stivengjekaj.inlay.spec.GroupLayer
 import io.github.stivengjekaj.inlay.spec.ImageLayer
 import io.github.stivengjekaj.inlay.spec.Layer
+import io.github.stivengjekaj.inlay.spec.ListLayer
 import io.github.stivengjekaj.inlay.spec.PathLayer
 import io.github.stivengjekaj.inlay.spec.RectLayer
 import io.github.stivengjekaj.inlay.spec.Resize
@@ -21,7 +22,7 @@ import io.github.stivengjekaj.inlay.spec.TextLayer
 import io.github.stivengjekaj.inlay.spec.WidgetSpec
 
 /** The kinds of layer that the add menu offers. */
-enum class LayerKind { RECT, ELLIPSE, TEXT, CLOCK, TAP, PATH }
+enum class LayerKind { RECT, ELLIPSE, TEXT, CLOCK, TAP, PATH, LIST }
 
 /** The colors of new layers. They match the logo of Inlay. */
 object EditorColors {
@@ -29,6 +30,7 @@ object EditorColors {
     val paper = ArgbColor(0xFFEEEAE0.toInt())
     val amber = ArgbColor(0xFFF4B23E.toInt())
     val teal = ArgbColor(0xFF6FC3B2.toInt())
+    val muted = ArgbColor(0xFF9A9CA3.toInt())
 
     /** The card of a new widget. It is lighter than the app background, so that the card shows in the editor. */
     val slate = ArgbColor(0xFF2A2E37.toInt())
@@ -40,10 +42,10 @@ object LayerFactory {
         val w = designWidth / 2f
         val h = when (kind) {
             LayerKind.TEXT, LayerKind.CLOCK -> minOf(designHeight / 2f, 32f)
-            LayerKind.TAP -> designHeight
+            LayerKind.TAP, LayerKind.LIST -> designHeight
             else -> minOf(designHeight / 2f, w)
         }
-        val frame = if (kind == LayerKind.TAP) {
+        val frame = if (kind == LayerKind.TAP || kind == LayerKind.LIST) {
             Frame(0f, 0f, designWidth, designHeight)
         } else {
             Frame((designWidth - w) / 2f, (designHeight - h) / 2f, w, h)
@@ -58,6 +60,8 @@ object LayerFactory {
             LayerKind.CLOCK -> ClockLayer(id, frame, format = "HH:mm", size = 24f, color = EditorColors.paper, align = TextAlign.CENTER)
 
             LayerKind.TAP -> TapLayer(id, frame, action = TapAction.OpenInlay)
+
+            LayerKind.LIST -> ListLayer(id, frame, source = "calendar.events", rowHeight = 36f, row = ListPresets.rows("agenda", frame.width, 36f))
 
             LayerKind.PATH -> PathLayer(
                 id,
@@ -98,6 +102,7 @@ fun Layer.withFrame(frame: Frame): Layer = when (this) {
     is TapLayer -> copy(frame = frame)
     is PathLayer -> copy(frame = frame)
     is ImageLayer -> copy(frame = frame)
+    is ListLayer -> copy(frame = frame)
 }
 
 fun Layer.withId(id: String): Layer = when (this) {
@@ -109,6 +114,7 @@ fun Layer.withId(id: String): Layer = when (this) {
     is TapLayer -> copy(id = id)
     is PathLayer -> copy(id = id)
     is ImageLayer -> copy(id = id)
+    is ListLayer -> copy(id = id)
 }
 
 fun Layer.withVisible(visible: Boolean): Layer = when (this) {
@@ -120,6 +126,7 @@ fun Layer.withVisible(visible: Boolean): Layer = when (this) {
     is TapLayer -> copy(visible = visible)
     is PathLayer -> copy(visible = visible)
     is ImageLayer -> copy(visible = visible)
+    is ListLayer -> copy(visible = visible)
 }
 
 fun Layer.withBindings(bindings: Map<String, String>): Layer = when (this) {
@@ -131,6 +138,7 @@ fun Layer.withBindings(bindings: Map<String, String>): Layer = when (this) {
     is TapLayer -> copy(bindings = bindings)
     is PathLayer -> copy(bindings = bindings)
     is ImageLayer -> copy(bindings = bindings)
+    is ListLayer -> copy(bindings = bindings)
 }
 
 fun Layer.withOpacity(opacity: Float): Layer = when (this) {
@@ -142,6 +150,7 @@ fun Layer.withOpacity(opacity: Float): Layer = when (this) {
     is TapLayer -> copy(opacity = opacity)
     is PathLayer -> copy(opacity = opacity)
     is ImageLayer -> copy(opacity = opacity)
+    is ListLayer -> copy(opacity = opacity)
 }
 
 fun Layer.withResize(resize: Resize): Layer = when (this) {
@@ -153,6 +162,7 @@ fun Layer.withResize(resize: Resize): Layer = when (this) {
     is TapLayer -> copy(resize = resize)
     is PathLayer -> copy(resize = resize)
     is ImageLayer -> copy(resize = resize)
+    is ListLayer -> copy(resize = resize)
 }
 
 /** A short name for the layers list. */
@@ -166,6 +176,7 @@ val Layer.kindName: String
         is TapLayer -> "Tap area"
         is PathLayer -> "Path"
         is ImageLayer -> "Picture"
+        is ListLayer -> "List"
     }
 
 /** The effects of a layer kind that has them. Other kinds give the defaults. */

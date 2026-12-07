@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The root of an Inlay widget: the bitmap of the drawn layers, and the native layers on top of it. -->
+<!-- The root of an Inlay widget: the bitmap of the drawn layers, the lists, and the other native layers on top. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/inlay_root"
     android:layout_width="match_parent"
@@ -11,5 +11,28 @@
         android:layout_height="match_parent"
         android:importantForAccessibility="no"
         android:scaleType="fitXY" />
+
+    <!-- Native lists. A collection adapter works only on a view of the root layout, so the root holds two lists. -->
+    <ListView
+        android:id="@+id/inlay_list_0"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:divider="@null"
+        android:dividerHeight="0dp"
+        android:listSelector="@android:color/transparent"
+        android:scrollbars="none"
+        android:visibility="gone" />
+
+    <ListView
+        android:id="@+id/inlay_list_1"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:divider="@null"
+        android:dividerHeight="0dp"
+        android:listSelector="@android:color/transparent"
+        android:scrollbars="none"
+        android:visibility="gone" />
 
 </FrameLayout>

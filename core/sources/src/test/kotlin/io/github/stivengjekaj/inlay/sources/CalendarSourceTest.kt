@@ -52,4 +52,18 @@ class CalendarSourceTest {
         assertEquals(Value.None, v["calendar.next.title"] ?: Value.None)
         assertEquals(Value.Bool(false), v["calendar.permission"])
     }
+
+    @Test
+    fun eventsList() {
+        val rows = (0 until 25).map { arrayOf<Any>("E$it", now + (it + 1) * 60 * minute, now + (it + 2) * 60 * minute, if (it == 1) 1 else 0) }
+        val v = CalendarSource({ cursor(*rows.toTypedArray()) }, { now }).values()
+        assertEquals(Value.Num(20.0), v["calendar.events.count"])
+        assertEquals(Value.Str("E0"), v["calendar.events.0.title"])
+        assertEquals(Value.Num(60.0), v["calendar.events.0.minutesUntil"])
+        assertEquals(Value.Bool(true), v["calendar.events.1.allDay"])
+        assertEquals(Value.Str("All day"), v["calendar.events.1.time"])
+        assertEquals(Value.Str("E19"), v["calendar.events.19.title"])
+        assertEquals(null, v["calendar.events.20.title"])
+        assertEquals(true, (v["calendar.events.0.day"] as Value.Str).v.isNotBlank())
+    }
 }

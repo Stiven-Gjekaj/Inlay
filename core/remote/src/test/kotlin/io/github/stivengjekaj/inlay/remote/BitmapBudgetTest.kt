@@ -42,4 +42,13 @@ class BitmapBudgetTest {
         assertEquals(emptyList<BitmapSize>(), BitmapBudget.fit(emptyList(), limit))
         assertEquals(listOf(BitmapSize(1, 1)), BitmapBudget.fit(listOf(BitmapSize(0, -5)), limit))
     }
+
+    @Test
+    fun extraBytesCount() {
+        val a = BitmapSize(1000, 1000)
+        val b = BitmapSize(900, 900)
+        // Without extra bytes both fit. The rows of each size make the smaller one too much.
+        assertEquals(setOf(a, b), BitmapBudget.fit(listOf(a, b), limit).toSet())
+        assertEquals(listOf(a), BitmapBudget.fit(listOf(a, b), limit) { it.bytes * 2 })
+    }
 }
