@@ -57,4 +57,4 @@ Measured on the emulator `inlay_api36` (Pixel 6, Android 16, API 36):
   `dumpsys appwidget` gave `views_bitmap_memory` of 4571744 bytes before and
   1026864 bytes after.
 
-Status: in progress (the auto-updater and the release are next).
+Status: done. Release 0.1.0 waits for the push and the tag of the owner.
