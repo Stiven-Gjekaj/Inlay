@@ -34,7 +34,8 @@ class ReferencesTest {
             listOf(
                 TimeSource { ZonedDateTime.of(2026, 12, 8, 9, 0, 0, 0, ZoneOffset.UTC) },
                 BatterySource { battery },
-                CalendarSource({ cursor }, { now })
+                CalendarSource({ cursor }, { now }),
+                io.github.stivengjekaj.inlay.sources.ThemeSource({ io.github.stivengjekaj.inlay.sources.Theme.DEFAULT }, { listOf(1, 2, 3) })
             )
         ).scope()
         assertTrue(References.all.size >= 30)

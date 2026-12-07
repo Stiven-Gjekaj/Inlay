@@ -34,5 +34,17 @@ object References {
         Reference("battery.plugged", "Charger: ac, usb, wireless, dock, or none", "'usb'"),
         Reference("calendar.permission", "Inlay can read the calendars", "true"),
         Reference("calendar.count", "Events in the next 7 days", "3")
-    ) + event("calendar.next", "Next") + event("calendar.next2", "Second")
+    ) + event("calendar.next", "Next") + event("calendar.next2", "Second") + listOf(
+        Reference("theme.background", "Theme: background color", "'#FF15171C'"),
+        Reference("theme.surface", "Theme: surface color", "'#FF2A2E37'"),
+        Reference("theme.text", "Theme: text color", "'#FFEEEAE0'"),
+        Reference("theme.muted", "Theme: muted text color", "'#FF9A9CA3'"),
+        Reference("theme.accent", "Theme: accent color", "'#FFF4B23E'"),
+        Reference("theme.accent2", "Theme: second accent color", "'#FF6FC3B2'"),
+        Reference("theme.headingFont", "Theme: heading font", "'fraunces'"),
+        Reference("theme.bodyFont", "Theme: body font", "'inter'"),
+        Reference("theme.wallpaper.primary", "Wallpaper: main color", "'#FF3A5BA0'"),
+        Reference("theme.wallpaper.secondary", "Wallpaper: second color", "'#FF6FC3B2'"),
+        Reference("theme.wallpaper.tertiary", "Wallpaper: third color", "'#FFE5484D'")
+    )
 }

@@ -50,15 +50,15 @@ import io.github.stivengjekaj.inlay.share.ShareSettings
 import io.github.stivengjekaj.inlay.share.ShareSettingsSection
 import io.github.stivengjekaj.inlay.share.ShareText
 import io.github.stivengjekaj.inlay.share.WidgetPackage
-import io.github.stivengjekaj.inlay.sources.BatterySource
-import io.github.stivengjekaj.inlay.sources.CalendarSource
-import io.github.stivengjekaj.inlay.sources.Snapshot
-import io.github.stivengjekaj.inlay.sources.TimeSource
+import io.github.stivengjekaj.inlay.sources.ThemeSource
 import io.github.stivengjekaj.inlay.spec.Binder
 import io.github.stivengjekaj.inlay.spec.WidgetSpec
 import io.github.stivengjekaj.inlay.spec.namespaces
+import io.github.stivengjekaj.inlay.theme.ThemeScreen
+import io.github.stivengjekaj.inlay.theme.ThemeStore
 import io.github.stivengjekaj.inlay.ui.InlayTheme
 import io.github.stivengjekaj.inlay.widget.InlayWidgetProvider
+import io.github.stivengjekaj.inlay.widget.Sources
 import io.github.stivengjekaj.inlay.widget.WidgetStore
 import io.github.stivengjekaj.inlay.widget.WidgetUpdater
 import kotlinx.coroutines.Dispatchers
@@ -67,6 +67,9 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     /** A shared widget that waits for the person to add it. */
     private var importing by mutableStateOf<WidgetPackage?>(null)
+
+    /** True while the theme screen shows. */
+    private var theming by mutableStateOf(false)
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -114,7 +117,7 @@ class MainActivity : ComponentActivity() {
     private fun shareFile(spec: WidgetSpec, renderer: WidgetRenderer) {
         val settings = ShareSettings(this)
         lifecycleScope.launch(Dispatchers.IO) {
-            val scope = Snapshot(listOf(TimeSource(), BatterySource.of(this@MainActivity), CalendarSource.of(this@MainActivity))).scope()
+            val scope = Sources.snapshot(this@MainActivity).scope()
             val pkg = Exporter(MediaStore.of(this@MainActivity), renderer).pack(spec, settings.author, settings.license, scope)
             val dir = java.io.File(cacheDir, "share").apply { mkdirs() }
             dir.listFiles()?.forEach { it.delete() }
@@ -135,7 +138,7 @@ class MainActivity : ComponentActivity() {
         val manager = AppWidgetManager.getInstance(this)
         Updates.onCreate(this)
         val store = WidgetStore.of(this)
-        val readValues = { Snapshot(listOf(TimeSource(), BatterySource.of(this), CalendarSource.of(this))).scope() }
+        val readValues = { Sources.snapshot(this).scope() }
         if (savedInstanceState == null) handleShared(intent)
         setContent {
             InlayTheme {
@@ -145,7 +148,25 @@ class MainActivity : ComponentActivity() {
                 val background = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
                 val model = editing
                 val shared = importing
-                if (shared != null) {
+                if (theming) {
+                    BackHandler { theming = false }
+                    Surface(background, color = MaterialTheme.colorScheme.background) {
+                        ThemeScreen(
+                            initial = remember { ThemeStore.of(this@MainActivity).load() },
+                            fonts = AssetFontProvider.BUNDLED + MediaStore.of(this@MainActivity).fonts(),
+                            wallpaper = remember { ThemeSource.wallpaperColors(this@MainActivity) },
+                            warnings = { themeWarnings(it) },
+                            onSave = { theme ->
+                                ThemeStore.of(this@MainActivity).save(theme)
+                                theming = false
+                                val app = applicationContext
+                                lifecycleScope.launch(Dispatchers.Default) { WidgetUpdater.updateAll(app) }
+                                Toast.makeText(this@MainActivity, "The widgets follow the new theme.", Toast.LENGTH_SHORT).show()
+                            },
+                            onBack = { theming = false }
+                        )
+                    }
+                } else if (shared != null) {
                     val importer = remember(shared) { Importer(MediaStore.of(this@MainActivity), store) }
                     BackHandler { importing = null }
                     Surface(background, color = MaterialTheme.colorScheme.background) {
@@ -195,6 +216,7 @@ class MainActivity : ComponentActivity() {
                                 Toast.makeText(this@MainActivity, "Copied", Toast.LENGTH_SHORT).show()
                             },
                             onImportFile = { pickPackage.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) },
+                            onTheme = { theming = true },
                             onPaste = {
                                 val clip = getSystemService(android.content.ClipboardManager::class.java).primaryClip
                                 val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this@MainActivity)?.toString()
@@ -254,6 +276,9 @@ class MainActivity : ComponentActivity() {
         val app = applicationContext
         lifecycleScope.launch(Dispatchers.Default) { WidgetUpdater.update(app, ids.toIntArray()) }
     }
+
+    /** Contrast warnings for the theme. Task 6 of milestone 5 fills them. */
+    private fun themeWarnings(theme: io.github.stivengjekaj.inlay.sources.Theme): List<String> = emptyList()
 
     private fun newId(): String = "w" + System.currentTimeMillis().toString(36)
 

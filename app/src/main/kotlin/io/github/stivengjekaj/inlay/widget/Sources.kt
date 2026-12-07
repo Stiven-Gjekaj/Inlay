@@ -1,0 +1,24 @@
+package io.github.stivengjekaj.inlay.widget
+
+import android.content.Context
+import io.github.stivengjekaj.inlay.sources.BatterySource
+import io.github.stivengjekaj.inlay.sources.CalendarSource
+import io.github.stivengjekaj.inlay.sources.DataSource
+import io.github.stivengjekaj.inlay.sources.Snapshot
+import io.github.stivengjekaj.inlay.sources.ThemeSource
+import io.github.stivengjekaj.inlay.sources.TimeSource
+import io.github.stivengjekaj.inlay.theme.ThemeStore
+
+/** One read of the built-in sources. The calendar is a query, so a caller can leave it out. */
+object Sources {
+    fun snapshot(context: Context, calendar: Boolean = true): Snapshot {
+        val app = context.applicationContext
+        val list = mutableListOf<DataSource>(
+            TimeSource(),
+            BatterySource.of(app),
+            ThemeSource({ ThemeStore.of(app).load() }, { ThemeSource.wallpaperColors(app) })
+        )
+        if (calendar) list += CalendarSource.of(app)
+        return Snapshot(list)
+    }
+}

@@ -12,11 +12,6 @@ import io.github.stivengjekaj.inlay.remote.RemoteBuilder
 import io.github.stivengjekaj.inlay.render.AssetFontProvider
 import io.github.stivengjekaj.inlay.render.FileImageProvider
 import io.github.stivengjekaj.inlay.render.WidgetRenderer
-import io.github.stivengjekaj.inlay.sources.BatterySource
-import io.github.stivengjekaj.inlay.sources.CalendarSource
-import io.github.stivengjekaj.inlay.sources.DataSource
-import io.github.stivengjekaj.inlay.sources.Snapshot
-import io.github.stivengjekaj.inlay.sources.TimeSource
 import io.github.stivengjekaj.inlay.spec.Binder
 import io.github.stivengjekaj.inlay.spec.WidgetSpec
 import kotlinx.coroutines.CoroutineScope
@@ -66,11 +61,7 @@ object WidgetUpdater {
     }
 
     /** One read of each source that a widget needs. The calendar is read only when a widget shows it. */
-    private fun snapshotFor(context: Context, plan: UpdatePlan): Snapshot {
-        val sources = mutableListOf<DataSource>(TimeSource(), BatterySource.of(context))
-        if (plan.calendar) sources += CalendarSource.of(context)
-        return Snapshot(sources)
-    }
+    private fun snapshotFor(context: Context, plan: UpdatePlan) = Sources.snapshot(context, calendar = plan.calendar)
 
     /** The sizes in dp that the launcher reports. Older launchers give only the smallest and largest size. */
     fun sizesOf(options: Bundle): List<SizeF> {

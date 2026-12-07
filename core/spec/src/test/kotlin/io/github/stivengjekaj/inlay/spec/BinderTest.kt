@@ -95,4 +95,11 @@ class BinderTest {
         val s = spec(RectLayer("r", frame, fill = Fill.Solid(red)))
         assertEquals(s, Binder.bind(s, scope()))
     }
+
+    @Test
+    fun fontBinding() {
+        val s = spec(TextLayer("t", frame, text = "a", size = 10f, color = ink, bindings = mapOf("font" to "theme.headingFont")))
+        val t = Binder.bind(s, scope("theme.headingFont" to Value.Str("fraunces"))).layers.single() as TextLayer
+        assertEquals("fraunces", t.font)
+    }
 }

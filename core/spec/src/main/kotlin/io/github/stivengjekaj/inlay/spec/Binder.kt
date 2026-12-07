@@ -12,7 +12,7 @@ import io.github.stivengjekaj.inlay.expr.truthy
  * knowledge of expressions. A binding that fails keeps the constant value of its property.
  *
  * Bindable names: visible, opacity, x, y, width, height, rotation, text, size, color, fill.color, stroke.color,
- * stroke.width, cornerRadius. A text holds parts in braces, such as "{battery.level}%". "{{" writes "{".
+ * stroke.width, cornerRadius, font. A text holds parts in braces, such as "{battery.level}%". "{{" writes "{".
  */
 object Binder {
     private const val CACHE_SIZE = 200
@@ -73,7 +73,8 @@ object Binder {
                 visible = visible,
                 text = layer.bindings["text"]?.let { b.text("text", layer.text) } ?: fillParts(layer.text, scope),
                 size = b.num("size", layer.size),
-                color = b.color("color", layer.color)
+                color = b.color("color", layer.color),
+                font = b.text("font", layer.font)
             )
 
             is GroupLayer -> layer.copy(frame = frame, opacity = opacity, visible = visible, children = layer.children.map { bindLayer(it, scope) })
