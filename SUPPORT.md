@@ -27,6 +27,25 @@
 A layer set to **Stretch** fills a widget that is wider or taller than the
 design. Use it for a background card.
 
+## Share a widget
+
+Tap **Share** on one of your widgets. **Share as a file** sends an `.inlay`
+file with the pictures and fonts of the widget. **Copy as text** copies a short
+text for a message, when the widget has no pictures and no imported fonts.
+
+To add a widget that another person sent, open the file with Inlay, or use
+**Import a file** or **Paste a text**. Inlay shows a preview first.
+
+Set your name and the licence of your shared widgets in **Sharing** at the end
+of the main screen. The default licence is CC BY-NC 4.0.
+
+## Themes
+
+Tap **Theme** to set six colors and two fonts for all widgets. A widget
+follows the theme where a binding reads it, such as `theme.accent` for a fill
+color, or `theme.headingFont` for the font of a text. The "Theme card" sample
+shows how.
+
 ## The widget on the home screen does not look like the editor
 
 - Some launchers give a widget a different size than the one that they
