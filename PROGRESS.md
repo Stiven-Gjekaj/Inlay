@@ -16,7 +16,7 @@ Each milestone ends with a release. Each milestone has its own plan in
 
 | Milestone | Release | Contents |
 |---|---|---|
-| M1. First pixel | 0.1.0 | Gradle project and CI, the widget spec, the Canvas renderer, the hybrid RemoteViews builder, sample widgets that you place on the home screen |
+| M1. First pixel | 0.1.0 | Gradle project and CI, the widget spec, the Canvas renderer, the hybrid RemoteViews builder, sample widgets that you place on the home screen, the auto-updater |
 | M2. Live data | 0.2.0 | The expression language, the time, battery, and calendar sources, the update scheduler |
 | M3. Editor | 0.3.0 | Canvas, layers panel, properties panel, expressions in properties, undo, size presets, resize rules |
 | M4. Full drawing | 0.4.0 | Paths, masks, blur, shadows, radial and sweep gradients, blend modes, pictures, imported fonts |
