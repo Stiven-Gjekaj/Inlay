@@ -46,7 +46,10 @@ data class RectLayer(
     override val resize: Resize = Resize.SCALE,
     val fill: Fill? = null,
     val stroke: Stroke? = null,
-    val cornerRadius: Float = 0f
+    val cornerRadius: Float = 0f,
+    val shadow: Shadow? = null,
+    val blend: Blend = Blend.NORMAL,
+    val filter: Filter? = null
 ) : Layer
 
 @Serializable
@@ -59,7 +62,10 @@ data class EllipseLayer(
     override val bindings: Map<String, String> = emptyMap(),
     override val resize: Resize = Resize.SCALE,
     val fill: Fill? = null,
-    val stroke: Stroke? = null
+    val stroke: Stroke? = null,
+    val shadow: Shadow? = null,
+    val blend: Blend = Blend.NORMAL,
+    val filter: Filter? = null
 ) : Layer
 
 @Serializable
@@ -88,7 +94,10 @@ data class TextLayer(
     val size: Float,
     val color: ArgbColor,
     val align: TextAlign = TextAlign.START,
-    val font: String = "inter"
+    val font: String = "inter",
+    val shadow: Shadow? = null,
+    val blend: Blend = Blend.NORMAL,
+    val filter: Filter? = null
 ) : Layer
 
 /**
@@ -108,7 +117,10 @@ data class PathLayer(
     val viewWidth: Float = 100f,
     val viewHeight: Float = 100f,
     val fill: Fill? = null,
-    val stroke: Stroke? = null
+    val stroke: Stroke? = null,
+    val shadow: Shadow? = null,
+    val blend: Blend = Blend.NORMAL,
+    val filter: Filter? = null
 ) : Layer
 
 /** The frames of the children are relative to the frame of the group. */
@@ -121,7 +133,10 @@ data class GroupLayer(
     override val visible: Boolean = true,
     override val bindings: Map<String, String> = emptyMap(),
     override val resize: Resize = Resize.SCALE,
-    val children: List<Layer> = emptyList()
+    val children: List<Layer> = emptyList(),
+    val shadow: Shadow? = null,
+    val blend: Blend = Blend.NORMAL,
+    val filter: Filter? = null
 ) : Layer
 
 /** A native clock text. [format] uses the patterns of android.text.format.DateFormat. */

@@ -6,13 +6,14 @@ import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import androidx.core.graphics.withClip
+import io.github.stivengjekaj.inlay.spec.Shadow
 import io.github.stivengjekaj.inlay.spec.TextAlign
 import io.github.stivengjekaj.inlay.spec.TextLayer
 import kotlin.math.ceil
 
 /** Draws a text layer in design units. The text wraps at the frame width and never draws outside the frame. */
 internal object TextDrawing {
-    fun draw(canvas: Canvas, layer: TextLayer, typeface: Typeface) {
+    fun draw(canvas: Canvas, layer: TextLayer, typeface: Typeface, shadow: Shadow? = null) {
         val f = layer.frame
         if (f.width <= 0f || f.height <= 0f || layer.text.isEmpty()) return
         val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
@@ -20,6 +21,7 @@ internal object TextDrawing {
             textSize = layer.size
             color = layer.color.argb
             isSubpixelText = true
+            Effects.applyShadow(this, shadow)
         }
         val alignment = when (layer.align) {
             TextAlign.START -> Layout.Alignment.ALIGN_NORMAL

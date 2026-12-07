@@ -2,21 +2,25 @@ package io.github.stivengjekaj.inlay.render
 
 import android.graphics.Typeface
 import io.github.stivengjekaj.inlay.spec.ArgbColor
+import io.github.stivengjekaj.inlay.spec.Blend
 import io.github.stivengjekaj.inlay.spec.ClockLayer
 import io.github.stivengjekaj.inlay.spec.EllipseLayer
 import io.github.stivengjekaj.inlay.spec.Fill
+import io.github.stivengjekaj.inlay.spec.Filter
 import io.github.stivengjekaj.inlay.spec.Frame
 import io.github.stivengjekaj.inlay.spec.GroupLayer
 import io.github.stivengjekaj.inlay.spec.Layer
 import io.github.stivengjekaj.inlay.spec.PathLayer
 import io.github.stivengjekaj.inlay.spec.RectLayer
 import io.github.stivengjekaj.inlay.spec.Resize
+import io.github.stivengjekaj.inlay.spec.Shadow
 import io.github.stivengjekaj.inlay.spec.Stop
 import io.github.stivengjekaj.inlay.spec.Stroke
 import io.github.stivengjekaj.inlay.spec.TapAction
 import io.github.stivengjekaj.inlay.spec.TapLayer
 import io.github.stivengjekaj.inlay.spec.WidgetSpec
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -132,4 +136,51 @@ class ShapeRenderTest {
 
     @Test
     fun badPathDataDrawsNothing() = assertAllTransparent(spec(PathLayer("bad", Frame(0f, 0f, 100f, 100f), data = "M 10 Q", fill = Fill.Solid(ink))))
+
+    @Test
+    fun shadowCard() {
+        val s = spec(
+            RectLayer("bg", Frame(0f, 0f, 100f, 100f), fill = Fill.Solid(paper)),
+            RectLayer(
+                "card",
+                Frame(20f, 20f, 60f, 50f),
+                fill = Fill.Solid(amber),
+                cornerRadius = 10f,
+                shadow = Shadow(ArgbColor(0x80000000.toInt()), 0f, 6f, 8f)
+            )
+        )
+        Golden.assertMatches(renderer.render(s, 200, 200), "shadow_card")
+    }
+
+    @Test
+    fun blendMultiply() {
+        val s = spec(
+            RectLayer("bg", Frame(0f, 0f, 100f, 100f), fill = Fill.Solid(amber)),
+            EllipseLayer("dot", Frame(25f, 25f, 50f, 50f), fill = Fill.Solid(ArgbColor(0xFF6FC3B2.toInt())), blend = Blend.MULTIPLY)
+        )
+        val bmp = renderer.render(s, 200, 200)
+        Golden.assertMatches(bmp, "blend_multiply")
+        val c = bmp.getPixel(100, 100)
+        assertTrue("multiply darkens", android.graphics.Color.red(c) < 0x6F && android.graphics.Color.green(c) < 0xB2)
+    }
+
+    @Test
+    fun filterGray() {
+        val s = spec(RectLayer("r", Frame(0f, 0f, 100f, 100f), fill = Fill.Solid(amber), filter = Filter(saturation = 0f)))
+        val c = renderer.render(s, 20, 20).getPixel(10, 10)
+        assertEquals(android.graphics.Color.red(c).toDouble(), android.graphics.Color.green(c).toDouble(), 2.0)
+        assertEquals(android.graphics.Color.green(c).toDouble(), android.graphics.Color.blue(c).toDouble(), 2.0)
+        Golden.assertMatches(renderer.render(s, 200, 200), "filter_gray")
+    }
+
+    @Test
+    fun filterIdentityIsUnchanged() {
+        val plain = renderer.render(spec(RectLayer("r", Frame(10f, 10f, 80f, 80f), fill = Fill.Solid(amber), cornerRadius = 12f)), 100, 100)
+        val filtered = renderer.render(
+            spec(RectLayer("r", Frame(10f, 10f, 80f, 80f), fill = Fill.Solid(amber), cornerRadius = 12f, filter = Filter())),
+            100,
+            100
+        )
+        Golden.assertSimilar(plain, filtered, "identity filter")
+    }
 }
