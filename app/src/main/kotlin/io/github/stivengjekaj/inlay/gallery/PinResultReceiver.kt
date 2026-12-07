@@ -14,7 +14,7 @@ class PinResultReceiver : BroadcastReceiver() {
         val specId = intent.getStringExtra(EXTRA_SPEC_ID) ?: return
         if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
         WidgetStore.of(context).bind(widgetId, specId)
-        WidgetUpdater.update(context, intArrayOf(widgetId))
+        WidgetUpdater.updateAsync(context, intArrayOf(widgetId), goAsync())
     }
 
     companion object {

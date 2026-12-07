@@ -78,6 +78,9 @@ android {
 
 dependencies {
     implementation(project(":core:remote"))
+    implementation(project(":core:sources"))
+    implementation(libs.androidx.work.runtime)
+    implementation(libs.kotlinx.coroutines.android)
     "githubImplementation"(project(":core:update"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
