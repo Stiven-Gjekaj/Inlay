@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="432" height="432">
+  <!-- The monochrome layer of the adaptive icon of Inlay, for the themed icon. -->
+  <!-- Android uses only the alpha channel. All parts are inside the safe zone. -->
+  <!-- The tile. Three corners are smooth. The top right corner shows its pixels. -->
+  <path fill="#000000" d="M44 38H62V42H66V46H70V50H70V54H70V64A6 6 0 0 1 64 70H44A6 6 0 0 1 38 64V44A6 6 0 0 1 44 38Z"/>
+  <!-- The crop marks at the corners show the exact edges of the tile. -->
+  <path fill="none" stroke="#000000" stroke-width="2.5" stroke-linecap="square" d="M34 38H28M38 34V28M34 70H28M38 74V80M74 38H80M70 34V28M74 70H80M70 74V80"/>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="512" height="512" role="img" aria-label="Inlay">
+  <title>Inlay</title>
+  <!-- The logo mark of Inlay. The coordinates are those of the 108 unit adaptive icon canvas. -->
+  <rect x="18" y="18" width="72" height="72" rx="16" fill="#15171C"/>
+  <!-- A faint pixel grid on the surface. -->
+  <clipPath id="tile"><rect x="18" y="18" width="72" height="72" rx="16"/></clipPath>
+  <path clip-path="url(#tile)" fill="none" stroke="#252932" stroke-width="0.5" d="M22 18V90M18 22H90M30 18V90M18 30H90M38 18V90M18 38H90M46 18V90M18 46H90M54 18V90M18 54H90M62 18V90M18 62H90M70 18V90M18 70H90M78 18V90M18 78H90M86 18V90M18 86H90"/>
+  <!-- The seam around the inlaid tile. -->
+  <path fill="#0A0B0E" stroke="#0A0B0E" stroke-width="3" d="M44 38H62V42H66V46H70V50H70V54H70V64A6 6 0 0 1 64 70H44A6 6 0 0 1 38 64V44A6 6 0 0 1 44 38Z"/>
+  <!-- The tile. Three corners are smooth. The top right corner shows its pixels. -->
+  <path fill="#F4B23E" d="M44 38H62V42H66V46H70V50H70V54H70V64A6 6 0 0 1 64 70H44A6 6 0 0 1 38 64V44A6 6 0 0 1 44 38Z"/>
+  <!-- The crop marks at the corners show the exact edges of the tile. -->
+  <path fill="none" stroke="#EEEAE0" stroke-width="2.5" stroke-linecap="square" d="M34 38H28M38 34V28M34 70H28M38 74V80M74 38H80M70 34V28M74 70H80M70 74V80"/>
+</svg>
