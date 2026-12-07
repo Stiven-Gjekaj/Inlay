@@ -9,6 +9,7 @@ import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withSave
 import io.github.stivengjekaj.inlay.spec.EllipseLayer
 import io.github.stivengjekaj.inlay.spec.Frame
+import io.github.stivengjekaj.inlay.spec.ImageLayer
 import io.github.stivengjekaj.inlay.spec.Layer
 import io.github.stivengjekaj.inlay.spec.PathLayer
 import io.github.stivengjekaj.inlay.spec.RectLayer
@@ -26,6 +27,7 @@ internal object Blurs {
         is RectLayer -> Amount(layer.blur, layer.backdropBlur)
         is EllipseLayer -> Amount(layer.blur, layer.backdropBlur)
         is PathLayer -> Amount(layer.blur, layer.backdropBlur)
+        is ImageLayer -> Amount(layer.blur, layer.backdropBlur)
         else -> Amount(0f, 0f)
     }
 
@@ -45,6 +47,8 @@ internal object Blurs {
         is RectLayer -> Path().apply { addRoundRect(RectF(0f, 0f, f.width, f.height), layer.cornerRadius, layer.cornerRadius, Path.Direction.CW) }
 
         is EllipseLayer -> Path().apply { addOval(RectF(0f, 0f, f.width, f.height), Path.Direction.CW) }
+
+        is ImageLayer -> Path().apply { addRoundRect(RectF(0f, 0f, f.width, f.height), layer.cornerRadius, layer.cornerRadius, Path.Direction.CW) }
 
         is PathLayer -> PathCache.parse(layer.data)?.let { source ->
             Path(source).apply {

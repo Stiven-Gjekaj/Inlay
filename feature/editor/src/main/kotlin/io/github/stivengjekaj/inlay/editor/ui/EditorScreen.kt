@@ -51,7 +51,8 @@ fun EditorScreen(
     readValues: () -> (String) -> Value,
     onSave: (WidgetSpec) -> Unit,
     onPlace: (WidgetSpec) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onAddPicture: (() -> Unit)? = null
 ) {
     val state by model.state.collectAsStateWithLifecycle()
     var minute by remember { mutableLongStateOf(System.currentTimeMillis() / 60_000) }
@@ -98,6 +99,7 @@ fun EditorScreen(
                 LayerKind.TAP to "+ Tap area"
             )
                 .forEach { (kind, label) -> OutlinedButton(onClick = { model.add(kind) }) { Text(label) } }
+            onAddPicture?.let { pick -> OutlinedButton(onClick = pick) { Text("+ Picture") } }
         }
         TabRow(selectedTabIndex = tab) {
             Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Properties") })

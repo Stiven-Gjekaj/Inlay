@@ -2,6 +2,7 @@ package io.github.stivengjekaj.inlay.editor
 
 import io.github.stivengjekaj.inlay.spec.Frame
 import io.github.stivengjekaj.inlay.spec.GroupLayer
+import io.github.stivengjekaj.inlay.spec.ImageLayer
 import io.github.stivengjekaj.inlay.spec.Layer
 import io.github.stivengjekaj.inlay.spec.WidgetSpec
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,6 +33,17 @@ class EditorModel(initial: WidgetSpec) {
     fun add(kind: LayerKind) {
         val id = uniqueId(kind.name.lowercase(), ids())
         commit(spec.copy(layers = spec.layers + LayerFactory.create(kind, id, spec.designWidth, spec.designHeight)))
+        selected = id
+        publish()
+    }
+
+    /** A new picture layer, centered, at half the design width, with the aspect of the picture. */
+    fun addImage(asset: String, aspect: Float) {
+        val id = uniqueId("picture", ids())
+        val w = spec.designWidth / 2f
+        val h = (w / aspect.coerceIn(0.05f, 20f)).coerceAtMost(spec.designHeight)
+        val frame = Frame((spec.designWidth - w) / 2f, (spec.designHeight - h) / 2f, w, h)
+        commit(spec.copy(layers = spec.layers + ImageLayer(id, frame, asset = asset, cornerRadius = 12f)))
         selected = id
         publish()
     }

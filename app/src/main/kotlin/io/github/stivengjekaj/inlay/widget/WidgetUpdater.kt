@@ -7,8 +7,10 @@ import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import android.util.SizeF
+import io.github.stivengjekaj.inlay.media.MediaStore
 import io.github.stivengjekaj.inlay.remote.RemoteBuilder
 import io.github.stivengjekaj.inlay.render.AssetFontProvider
+import io.github.stivengjekaj.inlay.render.FileImageProvider
 import io.github.stivengjekaj.inlay.render.WidgetRenderer
 import io.github.stivengjekaj.inlay.sources.BatterySource
 import io.github.stivengjekaj.inlay.sources.CalendarSource
@@ -54,7 +56,8 @@ object WidgetUpdater {
         val all = allIds(app).associateWith { store.specFor(it) }
         val plan = planFor(all.values.toList())
         val scope = snapshotFor(app, plan).scope()
-        val builder = RemoteBuilder(app, WidgetRenderer(AssetFontProvider(app))) { TapIntents.forAction(app, it) }
+        val renderer = WidgetRenderer(AssetFontProvider(app), FileImageProvider(MediaStore.of(app).imagesDir))
+        val builder = RemoteBuilder(app, renderer) { TapIntents.forAction(app, it) }
         appWidgetIds.forEach { id ->
             val spec: WidgetSpec = all[id] ?: store.specFor(id)
             manager.updateAppWidget(id, builder.build(Binder.bind(spec, scope), sizesOf(manager.getAppWidgetOptions(id))))

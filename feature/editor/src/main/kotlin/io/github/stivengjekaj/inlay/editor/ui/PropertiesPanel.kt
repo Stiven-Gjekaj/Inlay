@@ -25,7 +25,9 @@ import io.github.stivengjekaj.inlay.spec.ArgbColor
 import io.github.stivengjekaj.inlay.spec.ClockLayer
 import io.github.stivengjekaj.inlay.spec.EllipseLayer
 import io.github.stivengjekaj.inlay.spec.Fill
+import io.github.stivengjekaj.inlay.spec.Fit
 import io.github.stivengjekaj.inlay.spec.GroupLayer
+import io.github.stivengjekaj.inlay.spec.ImageLayer
 import io.github.stivengjekaj.inlay.spec.Layer
 import io.github.stivengjekaj.inlay.spec.PathLayer
 import io.github.stivengjekaj.inlay.spec.RectLayer
@@ -151,6 +153,16 @@ fun PropertiesPanel(state: EditorState, model: EditorModel) {
                         label = { Text("App package, such as com.google.android.calendar") },
                         modifier = Modifier.fillMaxWidth()
                     )
+                }
+            }
+
+            is ImageLayer -> {
+                Text("Fit", style = MaterialTheme.typography.labelLarge)
+                ChoiceRow(listOf(Fit.COVER to "Cover", Fit.CONTAIN to "Contain", Fit.FILL to "Fill"), layer.fit) { fit ->
+                    change { (it as ImageLayer).copy(fit = fit) }
+                }
+                Bindable("Corner radius", bindingOf("cornerRadius"), { bind("cornerRadius", it) }) {
+                    NumberField("Corner radius", layer.cornerRadius, { v -> change { (it as ImageLayer).copy(cornerRadius = v.coerceAtLeast(0f)) } })
                 }
             }
 

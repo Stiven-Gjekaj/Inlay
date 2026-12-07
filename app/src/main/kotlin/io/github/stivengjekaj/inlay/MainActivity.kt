@@ -12,6 +12,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,7 +31,9 @@ import io.github.stivengjekaj.inlay.gallery.GalleryActions
 import io.github.stivengjekaj.inlay.gallery.GalleryScreen
 import io.github.stivengjekaj.inlay.gallery.PinResultReceiver
 import io.github.stivengjekaj.inlay.gallery.SampleCatalog
+import io.github.stivengjekaj.inlay.media.MediaStore
 import io.github.stivengjekaj.inlay.render.AssetFontProvider
+import io.github.stivengjekaj.inlay.render.FileImageProvider
 import io.github.stivengjekaj.inlay.render.WidgetRenderer
 import io.github.stivengjekaj.inlay.sources.BatterySource
 import io.github.stivengjekaj.inlay.sources.CalendarSource
@@ -50,7 +53,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        val renderer = WidgetRenderer(AssetFontProvider(this))
+        val renderer = WidgetRenderer(AssetFontProvider(this), FileImageProvider(MediaStore.of(this).imagesDir))
         val samples = SampleCatalog(assets).all()
         val manager = AppWidgetManager.getInstance(this)
         Updates.onCreate(this)
@@ -91,6 +94,7 @@ class MainActivity : ComponentActivity() {
                         mine = store.all()
                     }
                     BackHandler(onBack = close)
+                    current = model
                     Surface(background, color = MaterialTheme.colorScheme.background) {
                         EditorScreen(
                             model = model,
@@ -105,7 +109,8 @@ class MainActivity : ComponentActivity() {
                                 save(spec)
                                 place(spec)
                             },
-                            onBack = close
+                            onBack = close,
+                            onAddPicture = { pickPicture.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
                         )
                     }
                 }
@@ -128,6 +133,29 @@ class MainActivity : ComponentActivity() {
     private fun newId(): String = "w" + System.currentTimeMillis().toString(36)
 
     private var pending: WidgetSpec? = null
+
+    /** The editor that is open, for the result of the photo picker. */
+    private var current: EditorModel? = null
+
+    private val pickPicture = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        val media = MediaStore.of(this)
+        lifecycleScope.launch(Dispatchers.IO) {
+            val id = media.importImage(uri)
+            val size = id?.let {
+                android.graphics.BitmapFactory.Options().apply {
+                    inJustDecodeBounds = true
+                }.also { o -> android.graphics.BitmapFactory.decodeFile(media.imageFile(it).path, o) }
+            }
+            launch(Dispatchers.Main) {
+                if (id == null || size == null || size.outHeight <= 0) {
+                    Toast.makeText(this@MainActivity, "Inlay cannot read this picture.", Toast.LENGTH_SHORT).show()
+                } else {
+                    current?.addImage(id, size.outWidth.toFloat() / size.outHeight)
+                }
+            }
+        }
+    }
 
     private val calendarPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         pending?.let { pin(it) }

@@ -135,6 +135,42 @@ data class PathLayer(
     val backdropBlur: Float = 0f
 ) : Layer
 
+/** How a picture fills its frame. */
+@Serializable
+enum class Fit {
+    /** The picture covers the frame, and the parts outside the frame do not show. */
+    @SerialName("cover")
+    COVER,
+
+    /** The whole picture shows inside the frame. */
+    @SerialName("contain")
+    CONTAIN,
+
+    /** The picture takes the size of the frame, and can lose its aspect. */
+    @SerialName("fill")
+    FILL
+}
+
+/** A picture from the app storage. [asset] is the id that the import gave. */
+@Serializable
+@SerialName("image")
+data class ImageLayer(
+    override val id: String,
+    override val frame: Frame,
+    override val opacity: Float = 1f,
+    override val visible: Boolean = true,
+    override val bindings: Map<String, String> = emptyMap(),
+    override val resize: Resize = Resize.SCALE,
+    val asset: String,
+    val fit: Fit = Fit.COVER,
+    val cornerRadius: Float = 0f,
+    val shadow: Shadow? = null,
+    val blend: Blend = Blend.NORMAL,
+    val filter: Filter? = null,
+    val blur: Float = 0f,
+    val backdropBlur: Float = 0f
+) : Layer
+
 /** The frames of the children are relative to the frame of the group. */
 @Serializable
 @SerialName("group")

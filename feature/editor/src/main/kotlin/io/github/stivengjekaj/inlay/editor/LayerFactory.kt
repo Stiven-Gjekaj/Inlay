@@ -6,6 +6,7 @@ import io.github.stivengjekaj.inlay.spec.EllipseLayer
 import io.github.stivengjekaj.inlay.spec.Fill
 import io.github.stivengjekaj.inlay.spec.Frame
 import io.github.stivengjekaj.inlay.spec.GroupLayer
+import io.github.stivengjekaj.inlay.spec.ImageLayer
 import io.github.stivengjekaj.inlay.spec.Layer
 import io.github.stivengjekaj.inlay.spec.PathLayer
 import io.github.stivengjekaj.inlay.spec.RectLayer
@@ -93,6 +94,7 @@ fun Layer.withFrame(frame: Frame): Layer = when (this) {
     is ClockLayer -> copy(frame = frame)
     is TapLayer -> copy(frame = frame)
     is PathLayer -> copy(frame = frame)
+    is ImageLayer -> copy(frame = frame)
 }
 
 fun Layer.withId(id: String): Layer = when (this) {
@@ -103,6 +105,7 @@ fun Layer.withId(id: String): Layer = when (this) {
     is ClockLayer -> copy(id = id)
     is TapLayer -> copy(id = id)
     is PathLayer -> copy(id = id)
+    is ImageLayer -> copy(id = id)
 }
 
 fun Layer.withVisible(visible: Boolean): Layer = when (this) {
@@ -113,6 +116,7 @@ fun Layer.withVisible(visible: Boolean): Layer = when (this) {
     is ClockLayer -> copy(visible = visible)
     is TapLayer -> copy(visible = visible)
     is PathLayer -> copy(visible = visible)
+    is ImageLayer -> copy(visible = visible)
 }
 
 fun Layer.withBindings(bindings: Map<String, String>): Layer = when (this) {
@@ -123,6 +127,7 @@ fun Layer.withBindings(bindings: Map<String, String>): Layer = when (this) {
     is ClockLayer -> copy(bindings = bindings)
     is TapLayer -> copy(bindings = bindings)
     is PathLayer -> copy(bindings = bindings)
+    is ImageLayer -> copy(bindings = bindings)
 }
 
 fun Layer.withOpacity(opacity: Float): Layer = when (this) {
@@ -133,6 +138,7 @@ fun Layer.withOpacity(opacity: Float): Layer = when (this) {
     is ClockLayer -> copy(opacity = opacity)
     is TapLayer -> copy(opacity = opacity)
     is PathLayer -> copy(opacity = opacity)
+    is ImageLayer -> copy(opacity = opacity)
 }
 
 fun Layer.withResize(resize: Resize): Layer = when (this) {
@@ -143,6 +149,7 @@ fun Layer.withResize(resize: Resize): Layer = when (this) {
     is ClockLayer -> copy(resize = resize)
     is TapLayer -> copy(resize = resize)
     is PathLayer -> copy(resize = resize)
+    is ImageLayer -> copy(resize = resize)
 }
 
 /** A short name for the layers list. */
@@ -155,4 +162,5 @@ val Layer.kindName: String
         is ClockLayer -> "Clock"
         is TapLayer -> "Tap area"
         is PathLayer -> "Path"
+        is ImageLayer -> "Picture"
     }

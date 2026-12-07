@@ -15,6 +15,7 @@ import io.github.stivengjekaj.inlay.spec.EllipseLayer
 import io.github.stivengjekaj.inlay.spec.Filter
 import io.github.stivengjekaj.inlay.spec.Frame
 import io.github.stivengjekaj.inlay.spec.GroupLayer
+import io.github.stivengjekaj.inlay.spec.ImageLayer
 import io.github.stivengjekaj.inlay.spec.Layer
 import io.github.stivengjekaj.inlay.spec.PathLayer
 import io.github.stivengjekaj.inlay.spec.RectLayer
@@ -34,12 +35,13 @@ fun interface FontProvider {
  * Draws the drawn layers of a widget. The editor preview and the home screen widget use this same class, so that
  * they agree. Native layers are views on top of the bitmap, so this class does not draw them.
  */
-class WidgetRenderer(private val fonts: FontProvider) {
+class WidgetRenderer(private val fonts: FontProvider, private val images: ImageProvider = ImageProvider { null }) {
     private fun effectsOf(layer: Layer): Pair<Blend, Filter?>? = when (layer) {
         is RectLayer -> layer.blend to layer.filter
         is EllipseLayer -> layer.blend to layer.filter
         is TextLayer -> layer.blend to layer.filter
         is PathLayer -> layer.blend to layer.filter
+        is ImageLayer -> layer.blend to layer.filter
         is GroupLayer -> layer.blend to layer.filter
         else -> null
     }
@@ -49,6 +51,7 @@ class WidgetRenderer(private val fonts: FontProvider) {
         is EllipseLayer -> layer.shadow
         is TextLayer -> layer.shadow
         is PathLayer -> layer.shadow
+        is ImageLayer -> layer.shadow
         else -> null
     }
 
@@ -165,6 +168,8 @@ class WidgetRenderer(private val fonts: FontProvider) {
                     layer.fill?.let { drawPath(path, Paints.fill(it, f.width, f.height).also { p -> Effects.applyShadow(p, shadow) }) }
                     layer.stroke?.let { drawPath(path, Paints.stroke(it).also { p -> if (layer.fill == null) Effects.applyShadow(p, shadow) }) }
                 }
+
+                is ImageLayer -> images.image(layer.asset)?.let { bmp -> ImageDrawing.draw(this, bmp, layer, f, shadow) }
 
                 is ClockLayer, is TapLayer -> Unit
             }

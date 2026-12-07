@@ -88,6 +88,8 @@ object Binder {
 
             is TapLayer -> layer.copy(frame = frame, opacity = opacity, visible = visible)
 
+            is ImageLayer -> layer.copy(frame = frame, opacity = opacity, visible = visible, cornerRadius = b.num("cornerRadius", layer.cornerRadius))
+
             is PathLayer -> layer.copy(frame = frame, opacity = opacity, visible = visible, fill = b.fill(layer.fill), stroke = b.stroke(layer.stroke))
         }
     }
