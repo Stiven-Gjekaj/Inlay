@@ -122,3 +122,9 @@ Measured on the emulator `inlay_api36`:
   screen widget at once.
 
 Status: done. Release 0.3.0 waits for the push and the tag of the owner.
+
+## M4: Full drawing
+
+Plan: [docs/superpowers/plans/2026-12-08-m4-full-drawing.md](docs/superpowers/plans/2026-12-08-m4-full-drawing.md).
+
+Status: in progress.
