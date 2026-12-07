@@ -24,6 +24,9 @@ object EditorColors {
     val paper = ArgbColor(0xFFEEEAE0.toInt())
     val amber = ArgbColor(0xFFF4B23E.toInt())
     val teal = ArgbColor(0xFF6FC3B2.toInt())
+
+    /** The card of a new widget. It is lighter than the app background, so that the card shows in the editor. */
+    val slate = ArgbColor(0xFF2A2E37.toInt())
 }
 
 object LayerFactory {
@@ -56,7 +59,7 @@ object LayerFactory {
         designWidth = 250f,
         designHeight = 110f,
         layers = listOf(
-            RectLayer("card", Frame(0f, 0f, 250f, 110f), fill = Fill.Solid(EditorColors.ink), cornerRadius = 24f, resize = Resize.STRETCH),
+            RectLayer("card", Frame(0f, 0f, 250f, 110f), fill = Fill.Solid(EditorColors.slate), cornerRadius = 24f, resize = Resize.STRETCH),
             TextLayer("text", Frame(20f, 35f, 210f, 40f), text = "Hello", size = 28f, color = EditorColors.paper, align = TextAlign.CENTER)
         )
     )

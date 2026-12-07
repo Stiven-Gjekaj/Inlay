@@ -182,7 +182,7 @@ fun EditorCanvas(state: EditorState, model: EditorModel, renderer: WidgetRendere
                 }
             }
             SelectionOverlay(
-                spec = spec,
+                spec = bound,
                 selected = state.selected,
                 placement = placement,
                 guideX = guideX,
