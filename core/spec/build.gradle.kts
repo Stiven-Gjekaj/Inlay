@@ -9,6 +9,7 @@ java {
 }
 
 dependencies {
+    api(project(":core:expr"))
     implementation(libs.kotlinx.serialization.json)
     testImplementation(platform(libs.junit5.bom))
     testImplementation(libs.junit5.jupiter)

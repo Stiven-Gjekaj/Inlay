@@ -13,6 +13,9 @@ sealed interface Layer {
     val frame: Frame
     val opacity: Float
     val visible: Boolean
+
+    /** Property name to expression. See Binder for the names. */
+    val bindings: Map<String, String>
 }
 
 /** A native layer is a view on top of the bitmap. The renderer does not draw it. */
@@ -25,6 +28,7 @@ data class RectLayer(
     override val frame: Frame,
     override val opacity: Float = 1f,
     override val visible: Boolean = true,
+    override val bindings: Map<String, String> = emptyMap(),
     val fill: Fill? = null,
     val stroke: Stroke? = null,
     val cornerRadius: Float = 0f
@@ -37,6 +41,7 @@ data class EllipseLayer(
     override val frame: Frame,
     override val opacity: Float = 1f,
     override val visible: Boolean = true,
+    override val bindings: Map<String, String> = emptyMap(),
     val fill: Fill? = null,
     val stroke: Stroke? = null
 ) : Layer
@@ -61,6 +66,7 @@ data class TextLayer(
     override val frame: Frame,
     override val opacity: Float = 1f,
     override val visible: Boolean = true,
+    override val bindings: Map<String, String> = emptyMap(),
     val text: String,
     val size: Float,
     val color: ArgbColor,
@@ -76,6 +82,7 @@ data class GroupLayer(
     override val frame: Frame,
     override val opacity: Float = 1f,
     override val visible: Boolean = true,
+    override val bindings: Map<String, String> = emptyMap(),
     val children: List<Layer> = emptyList()
 ) : Layer
 
@@ -87,6 +94,7 @@ data class ClockLayer(
     override val frame: Frame,
     override val opacity: Float = 1f,
     override val visible: Boolean = true,
+    override val bindings: Map<String, String> = emptyMap(),
     val format: String,
     val size: Float,
     val color: ArgbColor,
@@ -101,6 +109,7 @@ data class TapLayer(
     override val frame: Frame,
     override val opacity: Float = 1f,
     override val visible: Boolean = true,
+    override val bindings: Map<String, String> = emptyMap(),
     val action: TapAction
 ) : Layer
 
