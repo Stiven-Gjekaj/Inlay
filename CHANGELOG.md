@@ -13,6 +13,27 @@ Each big milestone of the build plan ends with a release. A tag such as
 `v0.1.0` builds the signed APKs and attaches them to a release on GitHub.
 [docs/releasing.md](docs/releasing.md) has the steps.
 
+## 0.4.0 (2026-12-08)
+
+Full drawing.
+
+- Radial and sweep gradients, next to colors and linear gradients.
+- Shapes from SVG path data, with presets: star, heart, wave, blob, arrow,
+  ring, and tab.
+- Pictures from the photo picker, with cover, contain, or fill, and rounded
+  corners. Inlay keeps a copy of at most 2048 px.
+- Shadows, blur, and backdrop blur (frosted glass over the layers below).
+- Blend modes: multiply, screen, overlay, darken, lighten, add, and
+  difference.
+- Color filters: saturation, brightness, and contrast.
+- Mask groups: the first layer of a group shows the others only where it is
+  opaque, for example gradient text.
+- Group, move out of a group, and the layers of a group in the layers panel.
+- Eight bundled fonts (Inter, Space Grotesk, Nunito, Atkinson Hyperlegible,
+  Fraunces, Lora, JetBrains Mono, IBM Plex Mono), and your own .ttf and .otf
+  files.
+- A new "Showcase" sample.
+
 ## 0.3.0 (2026-12-08)
 
 The editor.
