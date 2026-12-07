@@ -59,7 +59,8 @@ class UpdateRepository private constructor(private val context: Context) {
             _state.value = UpdateState.Failed(UpdateState.Reason.NETWORK)
             return null
         }
-        val update = UpdateMath.availableUpdate(release, installedVersion, Build.SUPPORTED_ABIS.toList())
+        // A repository with no release yet answers 404. Then this version is the newest one.
+        val update = release?.let { UpdateMath.availableUpdate(it, installedVersion, Build.SUPPORTED_ABIS.toList()) }
         _state.value = if (update == null) UpdateState.UpToDate(installedVersion) else UpdateState.Available(update)
         update
     }
@@ -124,10 +125,11 @@ class UpdateRepository private constructor(private val context: Context) {
         return signers.map { sig -> sha.digest(sig.toByteArray()).joinToString("") { "%02x".format(it) } }.toSet()
     }
 
-    private fun fetchLatest(): Release {
+    private fun fetchLatest(): Release? {
         val conn = open("https://api.github.com/repos/$UPDATE_REPOSITORY/releases/latest")
         conn.setRequestProperty("Accept", "application/vnd.github+json")
         try {
+            if (conn.responseCode == 404) return null
             if (conn.responseCode != 200) throw IOException("HTTP ${conn.responseCode}")
             return UpdateMath.parseRelease(conn.inputStream.bufferedReader().use { it.readText() })
         } finally {
