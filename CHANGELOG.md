@@ -13,6 +13,24 @@ Each big milestone of the build plan ends with a release. A tag such as
 `v0.1.0` builds the signed APKs and attaches them to a release on GitHub.
 [docs/releasing.md](docs/releasing.md) has the steps.
 
+## 0.2.0 (2026-12-08)
+
+Live data.
+
+- A small expression language for widgets: numbers, text, colors, `if`,
+  `format`, `pad`, `round`, `clamp`, `mix`, and more. It has no loops and no
+  side effects. See [docs/expressions.md](docs/expressions.md).
+- Text parts such as `{battery.level}%`, and bindings that connect a
+  property (size, position, color, visible) to an expression.
+- Sources: time, battery, and calendar. Inlay asks for the calendar
+  permission only when you place a widget that shows the calendar.
+- A widget updates only when a value that it reads changes: at most once each
+  minute for the time, when the charger connects or disconnects, and when a
+  calendar changes. A 15 minute check is the fallback.
+- New samples: the minute bar and the next event. The battery pill now shows
+  the real level, and its color changes when it charges or runs low.
+- The gallery previews show live values.
+
 ## 0.1.0 (2026-12-07)
 
 The first release: the hybrid renderer, from end to end.
