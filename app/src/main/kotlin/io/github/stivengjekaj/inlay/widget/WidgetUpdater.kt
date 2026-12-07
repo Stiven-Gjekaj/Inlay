@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.util.Log
 import android.util.SizeF
 import io.github.stivengjekaj.inlay.media.MediaStore
+import io.github.stivengjekaj.inlay.nowplaying.ArtImageProvider
 import io.github.stivengjekaj.inlay.remote.RemoteBuilder
 import io.github.stivengjekaj.inlay.render.AssetFontProvider
 import io.github.stivengjekaj.inlay.render.FileImageProvider
@@ -52,7 +53,7 @@ object WidgetUpdater {
         val all = allIds(app).associateWith { store.specFor(it) }
         val plan = planFor(all.values.toList())
         val scope = snapshotFor(app, plan).scope()
-        val renderer = WidgetRenderer(AssetFontProvider(app), FileImageProvider(MediaStore.of(app).imagesDir))
+        val renderer = WidgetRenderer(AssetFontProvider(app), ArtImageProvider(FileImageProvider(MediaStore.of(app).imagesDir)))
         val builder = RemoteBuilder(app, renderer) { TapIntents.forAction(app, it) }
         appWidgetIds.forEach { id ->
             val spec: WidgetSpec = all[id] ?: store.specFor(id)

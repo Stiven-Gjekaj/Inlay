@@ -13,6 +13,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import io.github.stivengjekaj.inlay.nowplaying.NowPlaying
 import io.github.stivengjekaj.inlay.plugins.Plugins
 import java.util.concurrent.TimeUnit
 
@@ -57,5 +58,6 @@ object UpdateScheduler {
         }
 
         Plugins.sync(app, plan.plugins)
+        NowPlaying.wanted = plan.media
     }
 }

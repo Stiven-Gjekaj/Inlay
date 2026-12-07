@@ -1,6 +1,7 @@
 package io.github.stivengjekaj.inlay.widget
 
 import android.content.Context
+import io.github.stivengjekaj.inlay.nowplaying.NowPlaying
 import io.github.stivengjekaj.inlay.plugins.Plugins
 import io.github.stivengjekaj.inlay.sources.BatterySource
 import io.github.stivengjekaj.inlay.sources.CalendarSource
@@ -21,6 +22,7 @@ object Sources {
         )
         if (calendar) list += CalendarSource.of(app)
         list += Plugins.source(app)
+        list += NowPlaying.source(app)
         return Snapshot(list)
     }
 }

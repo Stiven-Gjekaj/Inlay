@@ -253,4 +253,16 @@ sealed interface TapAction {
     @Serializable
     @SerialName("open_app")
     data class OpenApp(val packageName: String) : TapAction
+
+    /** Sends [command] to the app that plays media now. It needs notification access. */
+    @Serializable
+    @SerialName("media")
+    data class Media(val command: String) : TapAction {
+        companion object {
+            const val PLAY_PAUSE = "play_pause"
+            const val NEXT = "next"
+            const val PREVIOUS = "previous"
+            val ALL = listOf(PLAY_PAUSE, NEXT, PREVIOUS)
+        }
+    }
 }

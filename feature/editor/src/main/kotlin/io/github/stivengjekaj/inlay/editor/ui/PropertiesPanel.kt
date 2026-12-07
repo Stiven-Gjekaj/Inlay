@@ -148,8 +148,27 @@ fun PropertiesPanel(
 
             is TapLayer -> {
                 val action = layer.action
-                ChoiceRow(listOf("inlay" to "Open Inlay", "app" to "Open an app"), if (action is TapAction.OpenApp) "app" else "inlay") { choice ->
-                    change { (it as TapLayer).copy(action = if (choice == "app") TapAction.OpenApp("") else TapAction.OpenInlay) }
+                val kind = when (action) {
+                    is TapAction.OpenApp -> "app"
+                    is TapAction.Media -> "media"
+                    else -> "inlay"
+                }
+                ChoiceRow(listOf("inlay" to "Open Inlay", "app" to "Open an app", "media" to "Media"), kind) { choice ->
+                    change {
+                        (it as TapLayer).copy(
+                            action = when (choice) {
+                                "app" -> TapAction.OpenApp("")
+                                "media" -> TapAction.Media(TapAction.Media.PLAY_PAUSE)
+                                else -> TapAction.OpenInlay
+                            }
+                        )
+                    }
+                }
+                if (action is TapAction.Media) {
+                    ChoiceRow(
+                        listOf(TapAction.Media.PLAY_PAUSE to "Play or pause", TapAction.Media.PREVIOUS to "Previous", TapAction.Media.NEXT to "Next"),
+                        action.command
+                    ) { c -> change { (it as TapLayer).copy(action = TapAction.Media(c)) } }
                 }
                 if (action is TapAction.OpenApp) {
                     var pkg by remember(layer.id) { mutableStateOf(action.packageName) }
@@ -166,6 +185,9 @@ fun PropertiesPanel(
             }
 
             is ImageLayer -> {
+                ChoiceRow(listOf(false to "My picture", true to "Album art of now playing"), layer.asset == "media:art") { art ->
+                    if (art) change { (it as ImageLayer).copy(asset = "media:art") }
+                }
                 Text("Fit", style = MaterialTheme.typography.labelLarge)
                 ChoiceRow(listOf(Fit.COVER to "Cover", Fit.CONTAIN to "Contain", Fit.FILL to "Fill"), layer.fit) { fit ->
                     change { (it as ImageLayer).copy(fit = fit) }

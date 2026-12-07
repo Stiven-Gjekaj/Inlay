@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Inlay</string>
+    <string name="media_listener_label">Inlay now playing</string>
     <string name="plugin_permission_label">Bind an Inlay plugin</string>
     <string name="widget_description">A widget that you design in Inlay</string>
 </resources>

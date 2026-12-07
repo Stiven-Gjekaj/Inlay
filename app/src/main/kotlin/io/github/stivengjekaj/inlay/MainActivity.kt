@@ -36,6 +36,8 @@ import io.github.stivengjekaj.inlay.gallery.GalleryScreen
 import io.github.stivengjekaj.inlay.gallery.PinResultReceiver
 import io.github.stivengjekaj.inlay.gallery.SampleCatalog
 import io.github.stivengjekaj.inlay.media.MediaStore
+import io.github.stivengjekaj.inlay.nowplaying.ArtImageProvider
+import io.github.stivengjekaj.inlay.nowplaying.NowPlaying
 import io.github.stivengjekaj.inlay.plugins.PluginStore
 import io.github.stivengjekaj.inlay.plugins.PluginsScreen
 import io.github.stivengjekaj.inlay.render.AssetFontProvider
@@ -64,6 +66,7 @@ import io.github.stivengjekaj.inlay.widget.InlayWidgetProvider
 import io.github.stivengjekaj.inlay.widget.Sources
 import io.github.stivengjekaj.inlay.widget.WidgetStore
 import io.github.stivengjekaj.inlay.widget.WidgetUpdater
+import io.github.stivengjekaj.inlay.widget.planFor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
@@ -139,7 +142,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        val renderer = WidgetRenderer(AssetFontProvider(this), FileImageProvider(MediaStore.of(this).imagesDir))
+        val renderer = WidgetRenderer(AssetFontProvider(this), ArtImageProvider(FileImageProvider(MediaStore.of(this).imagesDir)))
         val samples = SampleCatalog(assets).all()
         val manager = AppWidgetManager.getInstance(this)
         Updates.onCreate(this)
@@ -358,6 +361,10 @@ class MainActivity : ComponentActivity() {
 
     /** A widget that shows the calendar asks for the calendar permission first. It goes on the home screen in both cases. */
     private fun place(spec: WidgetSpec) {
+        if (planFor(listOf(spec)).media && !NowPlaying.hasAccess(this)) {
+            Toast.makeText(this, "Now playing needs notification access. Inlay reads no notification.", Toast.LENGTH_LONG).show()
+            runCatching { startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+        }
         val needsCalendar = "calendar" in namespaces(Binder.references(spec))
         if (needsCalendar && checkSelfPermission(Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED) {
             pending = spec
