@@ -154,3 +154,9 @@ Measured on the emulator `inlay_api36`:
   corners.
 
 Status: done. Release 0.4.0 waits for the push and the tag of the owner.
+
+## M5: Share and theme
+
+Plan: [docs/superpowers/plans/2026-12-08-m5-share-and-theme.md](docs/superpowers/plans/2026-12-08-m5-share-and-theme.md).
+
+Status: in progress.
