@@ -1,0 +1,16 @@
+{
+  "id": "next_event",
+  "name": "Next event",
+  "designWidth": 250,
+  "designHeight": 110,
+  "layers": [
+    {"type": "rect", "id": "card", "frame": {"x": 0, "y": 0, "width": 250, "height": 110}, "cornerRadius": 24, "fill": {"type": "solid", "color": "#FFEEEAE0"}},
+    {"type": "rect", "id": "rule", "frame": {"x": 18, "y": 20, "width": 4, "height": 70}, "cornerRadius": 2, "fill": {"type": "solid", "color": "#FFF4B23E"}},
+    {"type": "text", "id": "label", "frame": {"x": 34, "y": 18, "width": 200, "height": 18}, "text": "NEXT", "size": 12, "color": "#FF9A6A12"},
+    {"type": "text", "id": "title", "frame": {"x": 34, "y": 38, "width": 200, "height": 28}, "text": "No events this week", "size": 20, "color": "#FF15171C",
+     "bindings": {"text": "if(!calendar.permission, 'Allow calendar access', if(calendar.count > 0, calendar.next.title, 'No events this week'))"}},
+    {"type": "text", "id": "when", "frame": {"x": 34, "y": 70, "width": 200, "height": 20}, "text": "{calendar.next.time}", "size": 14, "color": "#FF4A4D55",
+     "bindings": {"visible": "calendar.count > 0", "text": "if(calendar.next.minutesUntil < 60, 'in ' + calendar.next.minutesUntil + ' min', calendar.next.time)"}},
+    {"type": "tap", "id": "open", "frame": {"x": 0, "y": 0, "width": 250, "height": 110}, "action": {"type": "open_app", "packageName": "com.google.android.calendar"}}
+  ]
+}

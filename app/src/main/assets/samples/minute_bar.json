@@ -1,0 +1,16 @@
+{
+  "id": "minute_bar",
+  "name": "Minute bar",
+  "designWidth": 250,
+  "designHeight": 70,
+  "layers": [
+    {"type": "rect", "id": "card", "frame": {"x": 0, "y": 0, "width": 250, "height": 70}, "cornerRadius": 20, "fill": {"type": "solid", "color": "#FF15171C"}},
+    {"type": "text", "id": "time", "frame": {"x": 16, "y": 10, "width": 120, "height": 30}, "text": "{pad(time.hour, 2)}:{pad(time.minute, 2)}", "size": 22, "color": "#FFEEEAE0"},
+    {"type": "text", "id": "day", "frame": {"x": 130, "y": 16, "width": 104, "height": 22}, "text": "{time.weekdayName}", "size": 13, "color": "#FF9A9CA3", "align": "end"},
+    {"type": "rect", "id": "track", "frame": {"x": 16, "y": 48, "width": 218, "height": 8}, "cornerRadius": 4, "fill": {"type": "solid", "color": "#FF2A2E37"}},
+    {"type": "rect", "id": "bar", "frame": {"x": 16, "y": 48, "width": 8, "height": 8}, "cornerRadius": 4,
+     "fill": {"type": "linear", "angle": 0, "stops": [{"offset": 0, "color": "#FF6FC3B2"}, {"offset": 1, "color": "#FFF4B23E"}]},
+     "bindings": {"width": "8 + time.minute / 59 * 210"}},
+    {"type": "tap", "id": "open", "frame": {"x": 0, "y": 0, "width": 250, "height": 70}, "action": {"type": "open_inlay"}}
+  ]
+}

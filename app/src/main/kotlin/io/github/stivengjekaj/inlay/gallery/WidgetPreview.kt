@@ -19,9 +19,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import io.github.stivengjekaj.inlay.expr.Value
 import io.github.stivengjekaj.inlay.remote.nativeSlots
 import io.github.stivengjekaj.inlay.render.WidgetRenderer
 import io.github.stivengjekaj.inlay.render.placementFor
+import io.github.stivengjekaj.inlay.spec.Binder
 import io.github.stivengjekaj.inlay.spec.ClockLayer
 import io.github.stivengjekaj.inlay.spec.TextAlign
 import io.github.stivengjekaj.inlay.spec.WidgetSpec
@@ -31,12 +33,13 @@ import io.github.stivengjekaj.inlay.spec.WidgetSpec
  * Compose text at the same pixel slots as the native views.
  */
 @Composable
-fun WidgetPreview(spec: WidgetSpec, renderer: WidgetRenderer, modifier: Modifier = Modifier) {
+fun WidgetPreview(source: WidgetSpec, renderer: WidgetRenderer, scope: (String) -> Value, modifier: Modifier = Modifier) {
+    val spec = remember(source, scope) { Binder.bind(source, scope) }
     BoxWithConstraints(
         modifier
-            .widthIn(max = (spec.designWidth * PREVIEW_SCALE).dp)
+            .widthIn(max = (source.designWidth * PREVIEW_SCALE).dp)
             .fillMaxWidth()
-            .aspectRatio(spec.designWidth / spec.designHeight)
+            .aspectRatio(source.designWidth / source.designHeight)
     ) {
         val density = LocalDensity.current
         val w = with(density) { maxWidth.roundToPx() }
