@@ -15,14 +15,18 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import io.github.stivengjekaj.inlay.editor.EditorModel
 import io.github.stivengjekaj.inlay.editor.LayerFactory
@@ -35,6 +39,17 @@ import io.github.stivengjekaj.inlay.media.MediaStore
 import io.github.stivengjekaj.inlay.render.AssetFontProvider
 import io.github.stivengjekaj.inlay.render.FileImageProvider
 import io.github.stivengjekaj.inlay.render.WidgetRenderer
+import io.github.stivengjekaj.inlay.share.Exporter
+import io.github.stivengjekaj.inlay.share.ImportScreen
+import io.github.stivengjekaj.inlay.share.Importer
+import io.github.stivengjekaj.inlay.share.Meta
+import io.github.stivengjekaj.inlay.share.PackageReader
+import io.github.stivengjekaj.inlay.share.PackageWriter
+import io.github.stivengjekaj.inlay.share.ShareException
+import io.github.stivengjekaj.inlay.share.ShareSettings
+import io.github.stivengjekaj.inlay.share.ShareSettingsSection
+import io.github.stivengjekaj.inlay.share.ShareText
+import io.github.stivengjekaj.inlay.share.WidgetPackage
 import io.github.stivengjekaj.inlay.sources.BatterySource
 import io.github.stivengjekaj.inlay.sources.CalendarSource
 import io.github.stivengjekaj.inlay.sources.Snapshot
@@ -50,6 +65,68 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    /** A shared widget that waits for the person to add it. */
+    private var importing by mutableStateOf<WidgetPackage?>(null)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleShared(intent)
+    }
+
+    /** A widget file or a share text that another app sent to Inlay. */
+    private fun handleShared(intent: Intent?) {
+        intent ?: return
+        @Suppress("DEPRECATION")
+        val uri = when (intent.action) {
+            Intent.ACTION_VIEW -> intent.data
+            Intent.ACTION_SEND -> intent.getParcelableExtra(Intent.EXTRA_STREAM)
+            else -> null
+        }
+        val text = if (intent.action == Intent.ACTION_SEND) intent.getStringExtra(Intent.EXTRA_TEXT) else null
+        when {
+            uri != null -> openPackage(uri)
+            text != null -> openText(text)
+        }
+    }
+
+    private fun openPackage(uri: android.net.Uri) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val result = runCatching {
+                contentResolver.openInputStream(uri)?.use { PackageReader.read(it) }
+                    ?: throw ShareException("Inlay cannot open the file.")
+            }
+            launch(Dispatchers.Main) {
+                result.onSuccess {
+                    importing = it
+                }.onFailure { Toast.makeText(this@MainActivity, it.message ?: "Inlay cannot open the file.", Toast.LENGTH_LONG).show() }
+            }
+        }
+    }
+
+    private fun openText(text: String) {
+        runCatching { ShareText.decode(text) }
+            .onSuccess { importing = WidgetPackage(it, Meta(name = it.name)) }
+            .onFailure { Toast.makeText(this, it.message ?: "The text has no Inlay widget.", Toast.LENGTH_LONG).show() }
+    }
+
+    private val pickPackage = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { openPackage(it) } }
+
+    private fun shareFile(spec: WidgetSpec, renderer: WidgetRenderer) {
+        val settings = ShareSettings(this)
+        lifecycleScope.launch(Dispatchers.IO) {
+            val scope = Snapshot(listOf(TimeSource(), BatterySource.of(this@MainActivity), CalendarSource.of(this@MainActivity))).scope()
+            val pkg = Exporter(MediaStore.of(this@MainActivity), renderer).pack(spec, settings.author, settings.license, scope)
+            val dir = java.io.File(cacheDir, "share").apply { mkdirs() }
+            dir.listFiles()?.forEach { it.delete() }
+            val safeName = spec.name.replace(Regex("[^A-Za-z0-9 _-]"), "").trim().ifBlank { "widget" }
+            val file = java.io.File(dir, "$safeName.inlay")
+            file.outputStream().use { PackageWriter.write(pkg, it) }
+            val uri = androidx.core.content.FileProvider.getUriForFile(this@MainActivity, "$packageName.share", file)
+            val send = Intent(Intent.ACTION_SEND).setType("application/zip").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            launch(Dispatchers.Main) { startActivity(Intent.createChooser(send, "Share ${spec.name}")) }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -59,13 +136,38 @@ class MainActivity : ComponentActivity() {
         Updates.onCreate(this)
         val store = WidgetStore.of(this)
         val readValues = { Snapshot(listOf(TimeSource(), BatterySource.of(this), CalendarSource.of(this))).scope() }
+        if (savedInstanceState == null) handleShared(intent)
         setContent {
             InlayTheme {
                 var editing by remember { mutableStateOf<EditorModel?>(null) }
                 var mine by remember { mutableStateOf(store.all()) }
+                LaunchedEffect(importing) { if (importing == null) mine = store.all() }
                 val background = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
                 val model = editing
-                if (model == null) {
+                val shared = importing
+                if (shared != null) {
+                    val importer = remember(shared) { Importer(MediaStore.of(this@MainActivity), store) }
+                    BackHandler { importing = null }
+                    Surface(background, color = MaterialTheme.colorScheme.background) {
+                        ImportScreen(
+                            pkg = shared,
+                            preview = remember(shared) { importer.preview(shared) },
+                            renderer = renderer,
+                            scope = remember(shared) { readValues() },
+                            onAdd = {
+                                importing = null
+                                lifecycleScope.launch(Dispatchers.IO) {
+                                    importer.import(shared)
+                                    launch(Dispatchers.Main) {
+                                        mine = store.all()
+                                        Toast.makeText(this@MainActivity, "Added to my widgets", Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                            },
+                            onCancel = { importing = null }
+                        )
+                    }
+                } else if (model == null) {
                     GalleryScreen(
                         myWidgets = mine,
                         samples = samples,
@@ -83,10 +185,29 @@ class MainActivity : ComponentActivity() {
                                 mine = store.all()
                                 refresh(bound)
                             },
-                            isOnHomeScreen = { store.boundIds(it.id).isNotEmpty() }
+                            isOnHomeScreen = { store.boundIds(it.id).isNotEmpty() },
+                            onShareFile = { shareFile(it, renderer) },
+                            shareText = { ShareText.encode(it) },
+                            onCopyText = { text ->
+                                getSystemService(
+                                    android.content.ClipboardManager::class.java
+                                ).setPrimaryClip(android.content.ClipData.newPlainText("Inlay widget", text))
+                                Toast.makeText(this@MainActivity, "Copied", Toast.LENGTH_SHORT).show()
+                            },
+                            onImportFile = { pickPackage.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) },
+                            onPaste = {
+                                val clip = getSystemService(android.content.ClipboardManager::class.java).primaryClip
+                                val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this@MainActivity)?.toString()
+                                if (text == null) Toast.makeText(this@MainActivity, "The clipboard is empty.", Toast.LENGTH_SHORT).show() else openText(text)
+                            }
                         ),
                         modifier = background,
-                        footer = { Updates.SettingsSection() }
+                        footer = {
+                            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                                ShareSettingsSection()
+                                Updates.SettingsSection()
+                            }
+                        }
                     )
                 } else {
                     val close = {

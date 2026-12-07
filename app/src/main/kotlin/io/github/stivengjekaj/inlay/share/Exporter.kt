@@ -1,8 +1,10 @@
 package io.github.stivengjekaj.inlay.share
 
 import android.graphics.Bitmap
+import io.github.stivengjekaj.inlay.expr.Value
 import io.github.stivengjekaj.inlay.media.MediaStore
 import io.github.stivengjekaj.inlay.render.WidgetRenderer
+import io.github.stivengjekaj.inlay.spec.Binder
 import io.github.stivengjekaj.inlay.spec.GroupLayer
 import io.github.stivengjekaj.inlay.spec.ImageLayer
 import io.github.stivengjekaj.inlay.spec.Layer
@@ -14,7 +16,8 @@ import kotlin.math.roundToInt
 
 /** Packs a widget with the pictures and fonts that it names, and a preview picture. */
 class Exporter(private val media: MediaStore, private val renderer: WidgetRenderer) {
-    fun pack(spec: WidgetSpec, author: String, license: String): WidgetPackage {
+    /** [scope] gives the values for the preview picture. */
+    fun pack(spec: WidgetSpec, author: String, license: String, scope: (String) -> Value = { Value.None }): WidgetPackage {
         val images = mutableMapOf<String, ByteArray>()
         val fonts = mutableMapOf<String, ByteArray>()
         fun walk(layers: List<Layer>) {
@@ -30,7 +33,9 @@ class Exporter(private val media: MediaStore, private val renderer: WidgetRender
         walk(spec.layers)
         val w = PREVIEW_WIDTH
         val h = (w * spec.designHeight / spec.designWidth.coerceAtLeast(1f)).roundToInt().coerceIn(1, PREVIEW_WIDTH * 2)
-        val preview = ByteArrayOutputStream().also { renderer.render(spec, w, h).compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+        val preview = ByteArrayOutputStream().also {
+            renderer.render(Binder.bind(spec, scope), w, h).compress(Bitmap.CompressFormat.PNG, 100, it)
+        }.toByteArray()
         val meta = Meta(name = spec.name, author = author.trim(), license = license.ifBlank { Meta.DEFAULT_LICENSE }, created = LocalDate.now().toString())
         return WidgetPackage(spec, meta, images, fonts, preview)
     }

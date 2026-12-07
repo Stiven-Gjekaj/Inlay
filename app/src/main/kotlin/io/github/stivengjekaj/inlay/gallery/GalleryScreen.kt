@@ -38,7 +38,13 @@ class GalleryActions(
     val onEdit: (WidgetSpec) -> Unit,
     val onEditCopy: (WidgetSpec) -> Unit,
     val onDelete: (WidgetSpec) -> Unit,
-    val isOnHomeScreen: (WidgetSpec) -> Boolean
+    val isOnHomeScreen: (WidgetSpec) -> Boolean,
+    val onShareFile: (WidgetSpec) -> Unit = {},
+    val shareText: (WidgetSpec) -> String? = { null },
+    val onCopyText: (String) -> Unit = {},
+    val onImportFile: () -> Unit = {},
+    val onPaste: () -> Unit = {},
+    val onTheme: () -> Unit = {}
 )
 
 /** The widgets of the person, then the samples. */
@@ -63,6 +69,7 @@ fun GalleryScreen(
     }
     val scope = remember(minute) { readValues() }
     var deleting by remember { mutableStateOf<WidgetSpec?>(null) }
+    var sharing by remember { mutableStateOf<WidgetSpec?>(null) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize().safeDrawingPadding(),
@@ -76,9 +83,21 @@ fun GalleryScreen(
             }
         }
         item {
-            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                Text("My widgets", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f))
-                Button(onClick = actions.onNew) { Text("New widget") }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Text(
+                        "My widgets",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Button(onClick = actions.onNew) { Text("New widget") }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = actions.onImportFile) { Text("Import a file") }
+                    TextButton(onClick = actions.onPaste) { Text("Paste a text") }
+                    TextButton(onClick = actions.onTheme) { Text("Theme") }
+                }
             }
         }
         if (myWidgets.isEmpty()) {
@@ -93,6 +112,7 @@ fun GalleryScreen(
         items(myWidgets, key = { "mine-" + it.id }) { spec ->
             WidgetCard(spec, renderer, scope, canPin, actions.onPlace) {
                 TextButton(onClick = { actions.onEdit(spec) }) { Text("Edit") }
+                TextButton(onClick = { sharing = spec }) { Text("Share") }
                 TextButton(onClick = { deleting = spec }) { Text("Delete") }
             }
         }
@@ -103,6 +123,37 @@ fun GalleryScreen(
             }
         }
         item { footer() }
+    }
+
+    sharing?.let { spec ->
+        val text = remember(spec) { actions.shareText(spec) }
+        AlertDialog(
+            onDismissRequest = { sharing = null },
+            title = { Text("Share ${spec.name}") },
+            text = {
+                Text(
+                    if (text == null) {
+                        "The widget has pictures or imported fonts, so it goes as a file. Its licence is in your settings."
+                    } else {
+                        "Send it as a file, or copy it as a short text for a message."
+                    }
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    actions.onShareFile(spec)
+                    sharing = null
+                }) { Text("Share as a file") }
+            },
+            dismissButton = {
+                if (text != null) {
+                    TextButton(onClick = {
+                        actions.onCopyText(text)
+                        sharing = null
+                    }) { Text("Copy as text") }
+                }
+            }
+        )
     }
 
     deleting?.let { spec ->
