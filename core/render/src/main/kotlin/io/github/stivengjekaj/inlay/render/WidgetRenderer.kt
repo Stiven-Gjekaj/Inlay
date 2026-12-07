@@ -1,8 +1,10 @@
 package io.github.stivengjekaj.inlay.render
 
 import android.graphics.Bitmap
+import android.graphics.BlendMode
 import android.graphics.Canvas
 import android.graphics.Matrix
+import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Typeface
 import androidx.core.graphics.createBitmap
@@ -145,7 +147,16 @@ class WidgetRenderer(private val fonts: FontProvider) {
 
                 is TextLayer -> TextDrawing.draw(this, layer, fonts.typeface(layer.font), shadow)
 
-                is GroupLayer -> layer.children.forEach { drawLayer(this, it) }
+                is GroupLayer -> if (!layer.mask) {
+                    layer.children.forEach { drawLayer(this, it) }
+                } else if (layer.children.size >= 2) {
+                    saveLayer(null, null)
+                    layer.children.drop(1).forEach { drawLayer(this, it) }
+                    saveLayer(null, Paint().apply { blendMode = BlendMode.DST_IN })
+                    drawLayer(this, layer.children.first())
+                    restore()
+                    restore()
+                }
 
                 is PathLayer -> PathCache.parse(layer.data)?.let { source ->
                     val path = Path(source).apply {

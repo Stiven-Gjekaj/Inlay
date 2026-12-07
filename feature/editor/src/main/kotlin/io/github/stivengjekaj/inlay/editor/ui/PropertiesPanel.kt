@@ -40,7 +40,7 @@ import io.github.stivengjekaj.inlay.spec.TextLayer
 /** The properties of the selected layer. Each field changes the spec at once. */
 @Composable
 fun PropertiesPanel(state: EditorState, model: EditorModel) {
-    val layer = state.spec.layers.firstOrNull { it.id == state.selected }
+    val layer = state.selected?.let { io.github.stivengjekaj.inlay.editor.findLayer(state.spec.layers, it) }
     if (layer == null) {
         Text("Tap a layer on the canvas, or in the layers list.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
@@ -160,7 +160,16 @@ fun PropertiesPanel(state: EditorState, model: EditorModel) {
                 PathDataEditor(layer) { data -> change { (it as PathLayer).copy(data = data) } }
             }
 
-            is GroupLayer -> Text("A group moves its layers together.", style = MaterialTheme.typography.bodyMedium)
+            is GroupLayer -> {
+                Text("A group moves its layers together. Their frames are inside the frame of the group.", style = MaterialTheme.typography.bodyMedium)
+                ChoiceRow(listOf(false to "Normal group", true to "Mask"), layer.mask) { on -> model.setMask(layer.id, on) }
+                if (layer.mask) {
+                    Text(
+                        "The first layer in the group is the mask. The others show only where the mask is opaque.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
         }
     }
 }

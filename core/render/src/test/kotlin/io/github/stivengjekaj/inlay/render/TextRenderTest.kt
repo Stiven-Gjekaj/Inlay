@@ -64,4 +64,43 @@ class TextRenderTest {
         assertEquals(fonts.typeface("inter"), fonts.typeface("no-such-font"))
         assertNotEquals(null, fonts.typeface("inter"))
     }
+
+    @Test
+    fun maskTextGradient() {
+        val gradient = io.github.stivengjekaj.inlay.spec.Fill.Linear(
+            0f,
+            listOf(
+                io.github.stivengjekaj.inlay.spec.Stop(0f, ArgbColor(0xFF6FC3B2.toInt())),
+                io.github.stivengjekaj.inlay.spec.Stop(1f, ArgbColor(0xFFF4B23E.toInt()))
+            )
+        )
+        val s = spec(
+            RectLayer("bg", Frame(0f, 0f, 200f, 60f), fill = Fill.Solid(ink)),
+            io.github.stivengjekaj.inlay.spec.GroupLayer(
+                "g",
+                Frame(0f, 0f, 200f, 60f),
+                mask = true,
+                children = listOf(
+                    TextLayer("mask", Frame(10f, 5f, 180f, 50f), text = "INLAY", size = 44f, color = paper, align = TextAlign.CENTER),
+                    RectLayer("paint", Frame(0f, 0f, 200f, 60f), fill = gradient)
+                )
+            )
+        )
+        Golden.assertMatches(renderer.render(s, 400, 120), "mask_text_gradient")
+    }
+
+    @Test
+    fun maskWithoutContentDrawsNothing() {
+        val only = io.github.stivengjekaj.inlay.spec.GroupLayer(
+            "g",
+            Frame(0f, 0f, 200f, 60f),
+            mask = true,
+            children = listOf(RectLayer("m", Frame(0f, 0f, 200f, 60f), fill = Fill.Solid(paper)))
+        )
+        val empty = io.github.stivengjekaj.inlay.spec.GroupLayer("e", Frame(0f, 0f, 200f, 60f), mask = true)
+        listOf(only, empty).forEach { g ->
+            val bmp = renderer.render(spec(g), 40, 12)
+            for (y in 0 until bmp.height) for (x in 0 until bmp.width) assertEquals(0, bmp.getPixel(x, y))
+        }
+    }
 }

@@ -148,7 +148,9 @@ data class GroupLayer(
     val children: List<Layer> = emptyList(),
     val shadow: Shadow? = null,
     val blend: Blend = Blend.NORMAL,
-    val filter: Filter? = null
+    val filter: Filter? = null,
+    /** With a mask, the first child is the mask: the group shows the other children only where the mask is opaque. */
+    val mask: Boolean = false
 ) : Layer
 
 /** A native clock text. [format] uses the patterns of android.text.format.DateFormat. */

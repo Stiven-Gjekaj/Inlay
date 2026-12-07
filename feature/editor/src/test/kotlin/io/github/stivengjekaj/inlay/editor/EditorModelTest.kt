@@ -1,6 +1,7 @@
 package io.github.stivengjekaj.inlay.editor
 
 import io.github.stivengjekaj.inlay.spec.Frame
+import io.github.stivengjekaj.inlay.spec.GroupLayer
 import io.github.stivengjekaj.inlay.spec.RectLayer
 import io.github.stivengjekaj.inlay.spec.Resize
 import io.github.stivengjekaj.inlay.spec.TextLayer
@@ -134,4 +135,40 @@ class EditorModelTest {
 
     @Test
     fun uniqueIdCountsUp() = assertEquals("rect-3", uniqueId("rect", setOf("rect", "rect-2")))
+
+    @Test
+    fun wrapInGroupKeepsPosition() {
+        val m = EditorModel(start.copy(layers = listOf(RectLayer("r", Frame(20f, 30f, 40f, 10f)))))
+        m.wrapInGroup("r")
+        val g = m.spec.layers.single() as GroupLayer
+        assertEquals(Frame(20f, 30f, 40f, 10f), g.frame)
+        assertEquals(Frame(0f, 0f, 40f, 10f), g.children.single().frame)
+        assertEquals("r", g.children.single().id)
+    }
+
+    @Test
+    fun moveOutOfGroupKeepsPosition() {
+        val child = RectLayer("c", Frame(5f, 5f, 10f, 10f))
+        val m = EditorModel(start.copy(layers = listOf(GroupLayer("g", Frame(20f, 30f, 50f, 50f), children = listOf(child)))))
+        m.moveOutOfGroup("c")
+        assertEquals(listOf("g", "c"), m.spec.layers.map { it.id })
+        assertEquals(Frame(25f, 35f, 10f, 10f), m.spec.layers[1].frame)
+        assertTrue((m.spec.layers[0] as GroupLayer).children.isEmpty())
+    }
+
+    @Test
+    fun updateFindsChildren() {
+        val m = EditorModel(start.copy(layers = listOf(GroupLayer("g", Frame(0f, 0f, 50f, 50f), children = listOf(RectLayer("c", Frame(0f, 0f, 10f, 10f)))))))
+        m.select("c")
+        assertEquals("c", m.state.value.selected)
+        m.update("c") { (it as RectLayer).copy(cornerRadius = 3f) }
+        assertEquals(3f, ((m.spec.layers[0] as GroupLayer).children[0] as RectLayer).cornerRadius)
+    }
+
+    @Test
+    fun setMaskOnGroup() {
+        val m = EditorModel(start.copy(layers = listOf(GroupLayer("g", Frame(0f, 0f, 50f, 50f)))))
+        m.setMask("g", true)
+        assertTrue((m.spec.layers[0] as GroupLayer).mask)
+    }
 }

@@ -1,6 +1,7 @@
 package io.github.stivengjekaj.inlay.editor
 
 import io.github.stivengjekaj.inlay.spec.Frame
+import io.github.stivengjekaj.inlay.spec.GroupLayer
 import io.github.stivengjekaj.inlay.spec.Layer
 import io.github.stivengjekaj.inlay.spec.WidgetSpec
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,7 +25,7 @@ class EditorModel(initial: WidgetSpec) {
     val state: StateFlow<EditorState> = _state.asStateFlow()
 
     fun select(id: String?) {
-        selected = id?.takeIf { want -> spec.layers.any { it.id == want } }
+        selected = id?.takeIf { findLayer(spec.layers, it) != null }
         publish()
     }
 
@@ -65,9 +66,37 @@ class EditorModel(initial: WidgetSpec) {
         commit(spec.copy(layers = list))
     }
 
+    /** Changes the layer [id], at the top level or inside a group. */
     fun update(id: String, change: (Layer) -> Layer) {
-        commit(spec.copy(layers = spec.layers.map { if (it.id == id) change(it) else it }))
+        commit(spec.copy(layers = mapLayers(spec.layers, id, change)))
     }
+
+    /** Puts the layer into a new group with the same frame. The layer keeps its place on the canvas. */
+    fun wrapInGroup(id: String) {
+        val i = spec.layers.indexOfFirst { it.id == id }
+        if (i < 0) return
+        val layer = spec.layers[i]
+        val f = layer.frame
+        val group = GroupLayer(uniqueId("group", allIds()), Frame(f.x, f.y, f.width, f.height), children = listOf(layer.withFrame(f.copy(x = 0f, y = 0f))))
+        commit(spec.copy(layers = spec.layers.toMutableList().also { it[i] = group }))
+        selected = group.id
+        publish()
+    }
+
+    /** Moves a child of a top-level group to the top level, just above the group, at the same place on the canvas. */
+    fun moveOutOfGroup(id: String) {
+        val gi = spec.layers.indexOfFirst { g -> g is GroupLayer && g.children.any { it.id == id } }
+        if (gi < 0) return
+        val group = spec.layers[gi] as GroupLayer
+        val child = group.children.first { it.id == id }
+        val moved = child.withFrame(child.frame.copy(x = group.frame.x + child.frame.x, y = group.frame.y + child.frame.y))
+        val list = spec.layers.toMutableList()
+        list[gi] = group.copy(children = group.children.filter { it.id != id })
+        list.add(gi + 1, moved)
+        commit(spec.copy(layers = list))
+    }
+
+    fun setMask(groupId: String, on: Boolean) = update(groupId) { if (it is GroupLayer) it.copy(mask = on) else it }
 
     /** The frame keeps a minimum size of 1 by 1. */
     fun setFrame(id: String, frame: Frame) =
@@ -119,10 +148,20 @@ class EditorModel(initial: WidgetSpec) {
     }
 
     private fun fixSelection() {
-        if (selected != null && spec.layers.none { it.id == selected }) selected = null
+        if (selected != null && findLayer(spec.layers, selected!!) == null) selected = null
     }
 
-    private fun ids() = spec.layers.map { it.id }.toSet()
+    private fun ids() = allIds()
+
+    private fun allIds(): Set<String> = buildSet {
+        fun walk(layers: List<Layer>) {
+            layers.forEach {
+                add(it.id)
+                if (it is GroupLayer) walk(it.children)
+            }
+        }
+        walk(spec.layers)
+    }
 
     private fun publish() {
         _state.value = EditorState(spec, selected, canUndo = undo.isNotEmpty(), canRedo = redo.isNotEmpty())
@@ -130,5 +169,22 @@ class EditorModel(initial: WidgetSpec) {
 
     companion object {
         const val MAX_UNDO = 100
+    }
+}
+
+/** The layer [id], at the top level or inside a group, or null. */
+fun findLayer(layers: List<Layer>, id: String): Layer? {
+    layers.forEach { l ->
+        if (l.id == id) return l
+        if (l is GroupLayer) findLayer(l.children, id)?.let { return it }
+    }
+    return null
+}
+
+private fun mapLayers(layers: List<Layer>, id: String, change: (Layer) -> Layer): List<Layer> = layers.map { l ->
+    when {
+        l.id == id -> change(l)
+        l is GroupLayer -> l.copy(children = mapLayers(l.children, id, change))
+        else -> l
     }
 }
