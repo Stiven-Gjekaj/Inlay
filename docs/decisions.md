@@ -52,3 +52,16 @@ The full design is in
 ## 2026-12-07: Name
 
 - The name is Inlay. The package is `io.github.stivengjekaj.inlay`.
+
+## 2026-12-07: Auto-updater
+
+- Inlay updates itself from the GitHub releases of the project.
+- Once each day, it checks the newest release. On Wi-Fi, it downloads the APK
+  for the processor of the device, and then tells the person that an update is
+  ready.
+- Android asks the person to confirm the first install. After Inlay installed
+  an update one time, Android can install the later updates with no question.
+- A setting turns the check off.
+- The `fdroid` build has no updater. F-Droid updates that build.
+- This replaces "the only network use is weather": the update check is the
+  second network use.
