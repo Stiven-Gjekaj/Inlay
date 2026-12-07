@@ -96,3 +96,41 @@ fun Layer.withVisible(visible: Boolean): Layer = when (this) {
     is ClockLayer -> copy(visible = visible)
     is TapLayer -> copy(visible = visible)
 }
+
+fun Layer.withBindings(bindings: Map<String, String>): Layer = when (this) {
+    is RectLayer -> copy(bindings = bindings)
+    is EllipseLayer -> copy(bindings = bindings)
+    is TextLayer -> copy(bindings = bindings)
+    is GroupLayer -> copy(bindings = bindings)
+    is ClockLayer -> copy(bindings = bindings)
+    is TapLayer -> copy(bindings = bindings)
+}
+
+fun Layer.withOpacity(opacity: Float): Layer = when (this) {
+    is RectLayer -> copy(opacity = opacity)
+    is EllipseLayer -> copy(opacity = opacity)
+    is TextLayer -> copy(opacity = opacity)
+    is GroupLayer -> copy(opacity = opacity)
+    is ClockLayer -> copy(opacity = opacity)
+    is TapLayer -> copy(opacity = opacity)
+}
+
+fun Layer.withResize(resize: Resize): Layer = when (this) {
+    is RectLayer -> copy(resize = resize)
+    is EllipseLayer -> copy(resize = resize)
+    is TextLayer -> copy(resize = resize)
+    is GroupLayer -> copy(resize = resize)
+    is ClockLayer -> copy(resize = resize)
+    is TapLayer -> copy(resize = resize)
+}
+
+/** A short name for the layers list. */
+val Layer.kindName: String
+    get() = when (this) {
+        is RectLayer -> "Rectangle"
+        is EllipseLayer -> "Ellipse"
+        is TextLayer -> "Text"
+        is GroupLayer -> "Group"
+        is ClockLayer -> "Clock"
+        is TapLayer -> "Tap area"
+    }
