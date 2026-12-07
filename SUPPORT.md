@@ -13,6 +13,20 @@
   why the app works the way it does. Look there before you report that a
   feature is missing.
 
+## Make your own widget
+
+1. Tap **New widget**. Or tap **Edit a copy** on a sample.
+2. Tap a layer on the canvas to select it. Drag it to move it. Drag a corner to
+   resize it.
+3. Use **+ Rectangle**, **+ Text**, and the other buttons to add layers.
+4. Change the selected layer in **Properties**. Tap **Bind** on a field to show
+   live data, such as the battery level. [docs/expressions.md](docs/expressions.md)
+   lists every value.
+5. Tap **Save**, then **Place on home screen**.
+
+A layer set to **Stretch** fills a widget that is wider or taller than the
+design. Use it for a background card.
+
 ## The widget on the home screen does not look like the editor
 
 - Some launchers give a widget a different size than the one that they
