@@ -17,8 +17,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.stivengjekaj.inlay.editor.EditorModel
 import io.github.stivengjekaj.inlay.editor.EditorState
+import io.github.stivengjekaj.inlay.editor.effects
 import io.github.stivengjekaj.inlay.editor.kindName
 import io.github.stivengjekaj.inlay.editor.withBindings
+import io.github.stivengjekaj.inlay.editor.withEffects
 import io.github.stivengjekaj.inlay.editor.withOpacity
 import io.github.stivengjekaj.inlay.editor.withResize
 import io.github.stivengjekaj.inlay.spec.ArgbColor
@@ -188,6 +190,7 @@ fun PropertiesPanel(
                 }
             }
         }
+        layer.effects?.let { e -> EffectsEditor(e) { next -> change { it.withEffects(next) } } }
     }
 }
 
@@ -212,11 +215,13 @@ private fun FillEditor(fill: Fill?, colorBinding: String?, onBinding: (String?) 
         is Fill.Sweep -> fill.stops.firstOrNull()?.color ?: Palette[2]
         null -> Palette[2]
     }
-    ChoiceRow(listOf("none" to "None", "solid" to "Color", "linear" to "Gradient"), kind) { k ->
+    ChoiceRow(listOf("none" to "None", "solid" to "Color", "linear" to "Linear", "radial" to "Radial", "sweep" to "Sweep"), kind) { k ->
         onFill(
             when (k) {
                 "solid" -> Fill.Solid(first)
                 "linear" -> Fill.Linear(0f, listOf(Stop(0f, first), Stop(1f, Palette[3])))
+                "radial" -> Fill.Radial(stops = listOf(Stop(0f, first), Stop(1f, Palette[3])))
+                "sweep" -> Fill.Sweep(stops = listOf(Stop(0f, first), Stop(0.5f, Palette[3]), Stop(1f, first)))
                 else -> null
             }
         )
@@ -232,8 +237,70 @@ private fun FillEditor(fill: Fill?, colorBinding: String?, onBinding: (String?) 
             NumberField("Angle (degrees)", fill.angle, { onFill(fill.copy(angle = it)) })
         }
 
+        is Fill.Radial -> {
+            StopsEditor(fill.stops) { onFill(fill.copy(stops = it)) }
+            NumberField("Center X (0 to 1)", fill.cx, { onFill(fill.copy(cx = it)) })
+            NumberField("Center Y (0 to 1)", fill.cy, { onFill(fill.copy(cy = it)) })
+            NumberField("Radius (0 to 1)", fill.radius, { onFill(fill.copy(radius = it.coerceAtLeast(0.01f))) })
+        }
+
+        is Fill.Sweep -> {
+            StopsEditor(fill.stops) { onFill(fill.copy(stops = it)) }
+            NumberField("Start angle (degrees)", fill.angle, { onFill(fill.copy(angle = it)) })
+        }
+
         else -> Unit
     }
+}
+
+/** The first and the last stop of a gradient. A middle stop, if there is one, keeps its color. */
+@Composable
+private fun StopsEditor(stops: List<Stop>, onStops: (List<Stop>) -> Unit) {
+    val a = stops.firstOrNull()?.color ?: Palette[2]
+    val b = stops.lastOrNull()?.color ?: Palette[3]
+    val middle = stops.drop(1).dropLast(1)
+    ColorField("Start color", a, { onStops(listOf(Stop(0f, it)) + middle + Stop(1f, b)) })
+    ColorField("End color", b, { onStops(listOf(Stop(0f, a)) + middle + Stop(1f, it)) })
+}
+
+@Composable
+private fun EffectsEditor(e: io.github.stivengjekaj.inlay.editor.LayerEffects, onChange: (io.github.stivengjekaj.inlay.editor.LayerEffects) -> Unit) {
+    Text("Effects", style = MaterialTheme.typography.titleSmall)
+    if (e.canShadow) {
+        ChoiceRow(listOf(false to "No shadow", true to "Shadow"), e.shadow != null) { on ->
+            onChange(e.copy(shadow = if (on) io.github.stivengjekaj.inlay.spec.Shadow(ArgbColor(0x66000000)) else null))
+        }
+        e.shadow?.let { sh ->
+            ColorField("Shadow color", sh.color, { onChange(e.copy(shadow = sh.copy(color = it))) })
+            NumberField("Shadow X", sh.dx, { onChange(e.copy(shadow = sh.copy(dx = it))) })
+            NumberField("Shadow Y", sh.dy, { onChange(e.copy(shadow = sh.copy(dy = it))) })
+            NumberField("Shadow blur", sh.blur, { onChange(e.copy(shadow = sh.copy(blur = it.coerceIn(0f, 50f)))) })
+        }
+    }
+    if (e.canBlur) {
+        Text("Blur ${formatNumber(e.blur)}", style = MaterialTheme.typography.bodyMedium)
+        Slider(value = e.blur, onValueChange = { onChange(e.copy(blur = it)) }, valueRange = 0f..50f)
+        Text("Backdrop blur ${formatNumber(e.backdropBlur)} (blurs the layers below, inside this shape)", style = MaterialTheme.typography.bodyMedium)
+        Slider(value = e.backdropBlur, onValueChange = { onChange(e.copy(backdropBlur = it)) }, valueRange = 0f..50f)
+    }
+    Text("Blend", style = MaterialTheme.typography.labelLarge)
+    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        io.github.stivengjekaj.inlay.spec.Blend.entries.forEach { b ->
+            androidx.compose.material3.FilterChip(
+                selected = e.blend == b,
+                onClick = { onChange(e.copy(blend = b)) },
+                label = { Text(b.name.lowercase().replaceFirstChar { it.uppercase() }) }
+            )
+        }
+    }
+    val f = e.filter ?: io.github.stivengjekaj.inlay.spec.Filter()
+    fun setFilter(next: io.github.stivengjekaj.inlay.spec.Filter) = onChange(e.copy(filter = next.takeIf { it != io.github.stivengjekaj.inlay.spec.Filter() }))
+    Text("Saturation ${formatNumber(f.saturation)}", style = MaterialTheme.typography.bodyMedium)
+    Slider(value = f.saturation, onValueChange = { setFilter(f.copy(saturation = it)) }, valueRange = 0f..2f)
+    Text("Brightness ${formatNumber(f.brightness)}", style = MaterialTheme.typography.bodyMedium)
+    Slider(value = f.brightness, onValueChange = { setFilter(f.copy(brightness = it)) }, valueRange = -1f..1f)
+    Text("Contrast ${formatNumber(f.contrast)}", style = MaterialTheme.typography.bodyMedium)
+    Slider(value = f.contrast, onValueChange = { setFilter(f.copy(contrast = it)) }, valueRange = 0f..2f)
 }
 
 @Composable

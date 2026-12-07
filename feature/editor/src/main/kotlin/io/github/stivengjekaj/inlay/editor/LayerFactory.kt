@@ -1,9 +1,11 @@
 package io.github.stivengjekaj.inlay.editor
 
 import io.github.stivengjekaj.inlay.spec.ArgbColor
+import io.github.stivengjekaj.inlay.spec.Blend
 import io.github.stivengjekaj.inlay.spec.ClockLayer
 import io.github.stivengjekaj.inlay.spec.EllipseLayer
 import io.github.stivengjekaj.inlay.spec.Fill
+import io.github.stivengjekaj.inlay.spec.Filter
 import io.github.stivengjekaj.inlay.spec.Frame
 import io.github.stivengjekaj.inlay.spec.GroupLayer
 import io.github.stivengjekaj.inlay.spec.ImageLayer
@@ -11,6 +13,7 @@ import io.github.stivengjekaj.inlay.spec.Layer
 import io.github.stivengjekaj.inlay.spec.PathLayer
 import io.github.stivengjekaj.inlay.spec.RectLayer
 import io.github.stivengjekaj.inlay.spec.Resize
+import io.github.stivengjekaj.inlay.spec.Shadow
 import io.github.stivengjekaj.inlay.spec.TapAction
 import io.github.stivengjekaj.inlay.spec.TapLayer
 import io.github.stivengjekaj.inlay.spec.TextAlign
@@ -164,3 +167,35 @@ val Layer.kindName: String
         is PathLayer -> "Path"
         is ImageLayer -> "Picture"
     }
+
+/** The effects of a layer kind that has them. Other kinds give the defaults. */
+data class LayerEffects(
+    val shadow: Shadow?,
+    val blend: Blend,
+    val filter: Filter?,
+    val blur: Float,
+    val backdropBlur: Float,
+    val canBlur: Boolean,
+    val canShadow: Boolean
+)
+
+val Layer.effects: LayerEffects?
+    get() = when (this) {
+        is RectLayer -> LayerEffects(shadow, blend, filter, blur, backdropBlur, canBlur = true, canShadow = true)
+        is EllipseLayer -> LayerEffects(shadow, blend, filter, blur, backdropBlur, canBlur = true, canShadow = true)
+        is PathLayer -> LayerEffects(shadow, blend, filter, blur, backdropBlur, canBlur = true, canShadow = true)
+        is ImageLayer -> LayerEffects(shadow, blend, filter, blur, backdropBlur, canBlur = true, canShadow = true)
+        is TextLayer -> LayerEffects(shadow, blend, filter, 0f, 0f, canBlur = false, canShadow = true)
+        is GroupLayer -> LayerEffects(null, blend, filter, 0f, 0f, canBlur = false, canShadow = false)
+        else -> null
+    }
+
+fun Layer.withEffects(e: LayerEffects): Layer = when (this) {
+    is RectLayer -> copy(shadow = e.shadow, blend = e.blend, filter = e.filter, blur = e.blur, backdropBlur = e.backdropBlur)
+    is EllipseLayer -> copy(shadow = e.shadow, blend = e.blend, filter = e.filter, blur = e.blur, backdropBlur = e.backdropBlur)
+    is PathLayer -> copy(shadow = e.shadow, blend = e.blend, filter = e.filter, blur = e.blur, backdropBlur = e.backdropBlur)
+    is ImageLayer -> copy(shadow = e.shadow, blend = e.blend, filter = e.filter, blur = e.blur, backdropBlur = e.backdropBlur)
+    is TextLayer -> copy(shadow = e.shadow, blend = e.blend, filter = e.filter)
+    is GroupLayer -> copy(blend = e.blend, filter = e.filter)
+    else -> this
+}
