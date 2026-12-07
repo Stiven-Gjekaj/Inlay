@@ -49,7 +49,11 @@ data class RectLayer(
     val cornerRadius: Float = 0f,
     val shadow: Shadow? = null,
     val blend: Blend = Blend.NORMAL,
-    val filter: Filter? = null
+    val filter: Filter? = null,
+    /** A blur of the layer itself, in design units. */
+    val blur: Float = 0f,
+    /** A blur of the layers below, seen through the shape of this layer, in design units. */
+    val backdropBlur: Float = 0f
 ) : Layer
 
 @Serializable
@@ -65,7 +69,11 @@ data class EllipseLayer(
     val stroke: Stroke? = null,
     val shadow: Shadow? = null,
     val blend: Blend = Blend.NORMAL,
-    val filter: Filter? = null
+    val filter: Filter? = null,
+    /** A blur of the layer itself, in design units. */
+    val blur: Float = 0f,
+    /** A blur of the layers below, seen through the shape of this layer, in design units. */
+    val backdropBlur: Float = 0f
 ) : Layer
 
 @Serializable
@@ -120,7 +128,11 @@ data class PathLayer(
     val stroke: Stroke? = null,
     val shadow: Shadow? = null,
     val blend: Blend = Blend.NORMAL,
-    val filter: Filter? = null
+    val filter: Filter? = null,
+    /** A blur of the layer itself, in design units. */
+    val blur: Float = 0f,
+    /** A blur of the layers below, seen through the shape of this layer, in design units. */
+    val backdropBlur: Float = 0f
 ) : Layer
 
 /** The frames of the children are relative to the frame of the group. */

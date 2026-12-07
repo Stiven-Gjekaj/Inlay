@@ -183,4 +183,20 @@ class ShapeRenderTest {
         )
         Golden.assertSimilar(plain, filtered, "identity filter")
     }
+
+    @Test
+    fun layerBlur() {
+        val s = spec(
+            RectLayer("bg", Frame(0f, 0f, 100f, 100f), fill = Fill.Solid(paper)),
+            EllipseLayer("dot", Frame(25f, 25f, 50f, 50f), fill = Fill.Solid(amber), blur = 6f)
+        )
+        Golden.assertMatches(renderer.render(s, 200, 200), "layer_blur")
+    }
+
+    @Test
+    fun backdropBlur() {
+        val stripes = (0 until 10).map { i -> RectLayer("s$i", Frame(i * 10f, 0f, 5f, 100f), fill = Fill.Solid(if (i % 2 == 0) amber else ink)) }
+        val glass = RectLayer("glass", Frame(15f, 30f, 70f, 40f), fill = Fill.Solid(ArgbColor(0x66EEEAE0)), cornerRadius = 12f, backdropBlur = 6f)
+        Golden.assertMatches(renderer.render(spec(*(stripes + glass).toTypedArray()), 200, 200), "backdrop_blur")
+    }
 }

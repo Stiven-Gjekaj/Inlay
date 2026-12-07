@@ -55,16 +55,37 @@ class WidgetRenderer(private val fonts: FontProvider) {
         val w = widthPx.coerceAtLeast(1)
         val h = heightPx.coerceAtLeast(1)
         val bitmap = createBitmap(w, h)
-        draw(Canvas(bitmap), spec, placementFor(spec, w, h))
+        draw(Canvas(bitmap), spec, placementFor(spec, w, h), bitmap)
         return bitmap
     }
 
-    /** Draws on [canvas] in widget pixels. The canvas works in design units after the placement transform. */
-    fun draw(canvas: Canvas, spec: WidgetSpec, placement: Placement) {
-        canvas.withSave {
-            translate(placement.offsetX, placement.offsetY)
-            scale(placement.scale, placement.scale)
-            spec.layers.forEach { drawLayer(this, it, placement.layout(it)) }
+    /**
+     * Draws on [canvas] in widget pixels. The canvas works in design units after the placement transform.
+     * [target] is the bitmap behind the canvas. A backdrop blur needs it, and without it draws the layer only.
+     */
+    fun draw(canvas: Canvas, spec: WidgetSpec, placement: Placement, target: Bitmap? = null) {
+        spec.layers.forEach { layer ->
+            val frame = placement.layout(layer)
+            val blur = Blurs.of(layer)
+            if (layer.visible && !layer.isNative && blur.backdrop > 0f && target != null) {
+                Blurs.backdrop(canvas, target, layer, frame, placement, blur.backdrop)
+            }
+            if (layer.visible && !layer.isNative && blur.layer > 0f) {
+                val off = createBitmap(canvas.width.coerceAtLeast(1), canvas.height.coerceAtLeast(1))
+                Canvas(off).withSave {
+                    translate(placement.offsetX, placement.offsetY)
+                    scale(placement.scale, placement.scale)
+                    drawLayer(this, layer, frame)
+                }
+                Blurs.blurBitmap(off, Blurs.radiusPx(blur.layer, placement))
+                canvas.drawBitmap(off, 0f, 0f, null)
+            } else {
+                canvas.withSave {
+                    translate(placement.offsetX, placement.offsetY)
+                    scale(placement.scale, placement.scale)
+                    drawLayer(this, layer, frame)
+                }
+            }
         }
     }
 
