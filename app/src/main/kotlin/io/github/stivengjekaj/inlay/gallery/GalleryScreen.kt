@@ -26,7 +26,8 @@ fun GalleryScreen(
     renderer: WidgetRenderer,
     canPin: Boolean,
     onPlace: (WidgetSpec) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    footer: @Composable () -> Unit = {}
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize().safeDrawingPadding(),
@@ -60,5 +61,6 @@ fun GalleryScreen(
                 }
             }
         }
+        item { footer() }
     }
 }

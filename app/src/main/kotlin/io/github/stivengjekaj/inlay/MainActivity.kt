@@ -29,6 +29,7 @@ class MainActivity : ComponentActivity() {
         val renderer = WidgetRenderer(AssetFontProvider(this))
         val samples = SampleCatalog(assets).all()
         val manager = AppWidgetManager.getInstance(this)
+        Updates.onCreate(this)
         setContent {
             InlayTheme {
                 GalleryScreen(
@@ -36,6 +37,7 @@ class MainActivity : ComponentActivity() {
                     renderer = renderer,
                     canPin = manager.isRequestPinAppWidgetSupported,
                     onPlace = ::place,
+                    footer = { Updates.SettingsSection() },
                     modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
                 )
             }
