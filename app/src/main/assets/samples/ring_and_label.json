@@ -1,0 +1,19 @@
+{
+  "id": "ring_and_label",
+  "name": "Ring and label",
+  "designWidth": 110,
+  "designHeight": 110,
+  "layers": [
+    {"type": "ellipse", "id": "face", "frame": {"x": 0, "y": 0, "width": 110, "height": 110}, "fill": {"type": "solid", "color": "#FF15171C"}},
+    {"type": "ellipse", "id": "ring", "frame": {"x": 8, "y": 8, "width": 94, "height": 94},
+     "stroke": {"width": 6, "color": "#FFF4B23E"}},
+    {"type": "group", "id": "ticks", "frame": {"x": 0, "y": 0, "width": 110, "height": 110}, "children": [
+      {"type": "rect", "id": "t12", "frame": {"x": 53, "y": 16, "width": 4, "height": 10}, "cornerRadius": 2, "fill": {"type": "solid", "color": "#FFEEEAE0"}},
+      {"type": "rect", "id": "t3", "frame": {"x": 84, "y": 53, "width": 10, "height": 4}, "cornerRadius": 2, "fill": {"type": "solid", "color": "#FFEEEAE0"}},
+      {"type": "rect", "id": "t6", "frame": {"x": 53, "y": 84, "width": 4, "height": 10}, "cornerRadius": 2, "fill": {"type": "solid", "color": "#FFEEEAE0"}},
+      {"type": "rect", "id": "t9", "frame": {"x": 16, "y": 53, "width": 10, "height": 4}, "cornerRadius": 2, "fill": {"type": "solid", "color": "#FFEEEAE0"}}
+    ]},
+    {"type": "clock", "id": "time", "frame": {"x": 28, "y": 43, "width": 54, "height": 24}, "format": "HH:mm", "size": 18, "color": "#FFEEEAE0", "align": "center"},
+    {"type": "tap", "id": "open", "frame": {"x": 0, "y": 0, "width": 110, "height": 110}, "action": {"type": "open_inlay"}}
+  ]
+}

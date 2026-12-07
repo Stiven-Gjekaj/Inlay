@@ -16,6 +16,10 @@
         </activity>
 
         <receiver
+            android:name=".gallery.PinResultReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".widget.InlayWidgetProvider"
             android:exported="true">
             <intent-filter>

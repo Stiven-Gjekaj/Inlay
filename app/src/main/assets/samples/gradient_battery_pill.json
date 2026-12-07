@@ -1,0 +1,14 @@
+{
+  "id": "gradient_battery_pill",
+  "name": "Battery pill",
+  "designWidth": 250,
+  "designHeight": 60,
+  "layers": [
+    {"type": "rect", "id": "pill", "frame": {"x": 0, "y": 0, "width": 250, "height": 60}, "cornerRadius": 30,
+     "fill": {"type": "solid", "color": "#FFEEEAE0"}},
+    {"type": "rect", "id": "level", "frame": {"x": 6, "y": 6, "width": 170, "height": 48}, "cornerRadius": 24,
+     "fill": {"type": "linear", "angle": 0, "stops": [{"offset": 0, "color": "#FF6FC3B2"}, {"offset": 1, "color": "#FFF4B23E"}]}},
+    {"type": "text", "id": "label", "frame": {"x": 186, "y": 18, "width": 56, "height": 26}, "text": "72%", "size": 20, "color": "#FF15171C", "align": "center"},
+    {"type": "tap", "id": "open", "frame": {"x": 0, "y": 0, "width": 250, "height": 60}, "action": {"type": "open_inlay"}}
+  ]
+}
