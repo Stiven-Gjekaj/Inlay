@@ -47,8 +47,10 @@ you turn it on.
 ## 6. Services of other parties
 
 If you turn on the weather source, the Software gets weather data from
-Open-Meteo, which has its own terms. Fonts and pictures that you import
-belong to their own authors, under their own licences.
+Open-Meteo, which has its own terms. The update check gets the newest release
+from GitHub, which has its own terms. A setting turns the update check off.
+Fonts and pictures that you import belong to their own authors, under their
+own licences.
 
 ## 7. Your data
 
