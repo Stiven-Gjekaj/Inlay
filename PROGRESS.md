@@ -96,4 +96,29 @@ Status: done. Release 0.2.0 waits for the push and the tag of the owner.
 
 Plan: [docs/superpowers/plans/2026-12-08-m3-editor.md](docs/superpowers/plans/2026-12-08-m3-editor.md).
 
-Status: in progress.
+Decisions:
+
+- D13. A top-level layer has a resize rule: `scale` (the default) or
+  `stretch`. A stretched layer fills the extra space of a widget whose aspect
+  differs from the design. Its stroke and text keep their size.
+- D14. The editor lives in `:feature:editor`. Its model is pure Kotlin with an
+  undo stack of 100 steps. A drag is one undo step.
+- D15. The panels are two tabs under the canvas, not a bottom sheet, because a
+  phone screen is narrow.
+- D16. A resize handle changes the frame without its rotation. Rotation is a
+  field in the properties panel.
+
+Measured on the emulator `inlay_api36`:
+
+- Unit tests: 25 in `:feature:editor` (geometry, snapping, the model, the
+  references), 4 new in `:core:render` (stretch), 10 in `WidgetStoreTest`.
+  0 failures.
+- New widget, add an ellipse, drag it: it snapped to the right edge of the
+  design. Undo put it back in the center, and redo moved it again.
+- A width binding of `battery.level * 2` drew the ellipse 200 units wide at
+  a battery level of 100.
+- "Place on home screen" added the widget (7 widgets in `dumpsys appwidget`,
+  6 before). A change of the fill color to red and Save changed the home
+  screen widget at once.
+
+Status: done. Release 0.3.0 waits for the push and the tag of the owner.
