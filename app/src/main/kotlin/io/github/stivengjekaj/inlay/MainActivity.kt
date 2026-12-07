@@ -277,8 +277,14 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch(Dispatchers.Default) { WidgetUpdater.update(app, ids.toIntArray()) }
     }
 
-    /** Contrast warnings for the theme. Task 6 of milestone 5 fills them. */
-    private fun themeWarnings(theme: io.github.stivengjekaj.inlay.sources.Theme): List<String> = emptyList()
+    /** The text colors of the theme that are hard to read on its background colors (WCAG AA for normal text). */
+    private fun themeWarnings(theme: io.github.stivengjekaj.inlay.sources.Theme): List<String> {
+        fun c(name: String) = io.github.stivengjekaj.inlay.spec.ArgbColor(theme.colors.getValue(name))
+        return listOf("text" to "background", "text" to "surface", "muted" to "surface", "accent" to "background").mapNotNull { (fg, bg) ->
+            val r = io.github.stivengjekaj.inlay.render.contrastRatio(c(fg), c(bg))
+            if (r < 4.5) "Low contrast: $fg on $bg is %.1f to 1. Normal text needs 4.5 to 1.".format(r) else null
+        }
+    }
 
     private fun newId(): String = "w" + System.currentTimeMillis().toString(36)
 
