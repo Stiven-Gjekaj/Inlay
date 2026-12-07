@@ -17,6 +17,7 @@ dependencyResolutionManagement {
 rootProject.name = "Inlay"
 
 include(":app")
+include(":core:expr")
 include(":core:spec")
 include(":core:render")
 include(":core:remote")
