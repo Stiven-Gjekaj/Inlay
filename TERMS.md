@@ -16,7 +16,8 @@ The Software has the GNU General Public License, version 3 or later
 rights to use, copy, change, and distribute the Software. If anything here
 does not agree with the LICENSE file, the LICENSE file governs.
 
-Bundled fonts keep their own licences. A widget design keeps the licence that
+The bundled fonts keep their own licence, the SIL Open Font License 1.1, in
+`core/render/src/main/assets/licenses/`. A widget design keeps the licence that
 its author names in it. The default licence of a widget design is Creative
 Commons Attribution-NonCommercial 4.0 (CC BY-NC 4.0).
 
