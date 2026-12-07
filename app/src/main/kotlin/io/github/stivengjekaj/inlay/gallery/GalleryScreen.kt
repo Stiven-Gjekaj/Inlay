@@ -3,20 +3,25 @@ package io.github.stivengjekaj.inlay.gallery
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -26,14 +31,25 @@ import io.github.stivengjekaj.inlay.render.WidgetRenderer
 import io.github.stivengjekaj.inlay.spec.WidgetSpec
 import kotlinx.coroutines.delay
 
-/** The list of widgets that the person can place on the home screen. */
+/** What the gallery can do with a widget. */
+class GalleryActions(
+    val onPlace: (WidgetSpec) -> Unit,
+    val onNew: () -> Unit,
+    val onEdit: (WidgetSpec) -> Unit,
+    val onEditCopy: (WidgetSpec) -> Unit,
+    val onDelete: (WidgetSpec) -> Unit,
+    val isOnHomeScreen: (WidgetSpec) -> Boolean
+)
+
+/** The widgets of the person, then the samples. */
 @Composable
 fun GalleryScreen(
-    widgets: List<WidgetSpec>,
+    myWidgets: List<WidgetSpec>,
+    samples: List<WidgetSpec>,
     renderer: WidgetRenderer,
     canPin: Boolean,
     readValues: () -> (String) -> Value,
-    onPlace: (WidgetSpec) -> Unit,
+    actions: GalleryActions,
     modifier: Modifier = Modifier,
     footer: @Composable () -> Unit = {}
 ) {
@@ -46,6 +62,8 @@ fun GalleryScreen(
         }
     }
     val scope = remember(minute) { readValues() }
+    var deleting by remember { mutableStateOf<WidgetSpec?>(null) }
+
     LazyColumn(
         modifier = modifier.fillMaxSize().safeDrawingPadding(),
         contentPadding = PaddingValues(16.dp),
@@ -54,30 +72,88 @@ fun GalleryScreen(
         item {
             Column(Modifier.padding(bottom = 8.dp)) {
                 Text("Inlay", style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.onBackground)
+                Text("Home screen widgets, drawn to the pixel.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        item {
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Text("My widgets", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f))
+                Button(onClick = actions.onNew) { Text("New widget") }
+            }
+        }
+        if (myWidgets.isEmpty()) {
+            item {
                 Text(
-                    "Home screen widgets, drawn to the pixel.",
-                    style = MaterialTheme.typography.bodyLarge,
+                    "Tap New widget, or Edit a copy on a sample below.",
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
-        items(widgets, key = { it.id }) { spec ->
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(spec.name, style = MaterialTheme.typography.titleMedium)
-                    WidgetPreview(spec, renderer, scope)
-                    if (canPin) {
-                        Button(onClick = { onPlace(spec) }) { Text("Place on home screen") }
-                    } else {
-                        Text(
-                            "Your launcher cannot place widgets from an app. Add the Inlay widget from the widget list of your launcher.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
+        items(myWidgets, key = { "mine-" + it.id }) { spec ->
+            WidgetCard(spec, renderer, scope, canPin, actions.onPlace) {
+                TextButton(onClick = { actions.onEdit(spec) }) { Text("Edit") }
+                TextButton(onClick = { deleting = spec }) { Text("Delete") }
+            }
+        }
+        item { Text("Samples", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground) }
+        items(samples, key = { "sample-" + it.id }) { spec ->
+            WidgetCard(spec, renderer, scope, canPin, actions.onPlace) {
+                TextButton(onClick = { actions.onEditCopy(spec) }) { Text("Edit a copy") }
             }
         }
         item { footer() }
+    }
+
+    deleting?.let { spec ->
+        val onHome = actions.isOnHomeScreen(spec)
+        AlertDialog(
+            onDismissRequest = { deleting = null },
+            title = { Text("Delete ${spec.name}?") },
+            text = {
+                Text(
+                    if (onHome) {
+                        "This widget is on your home screen. It then shows the Inlay card until you remove it there."
+                    } else {
+                        "You cannot undo this."
+                    }
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    actions.onDelete(spec)
+                    deleting = null
+                }) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text("Cancel") } }
+        )
+    }
+}
+
+@Composable
+private fun WidgetCard(
+    spec: WidgetSpec,
+    renderer: WidgetRenderer,
+    scope: (String) -> Value,
+    canPin: Boolean,
+    onPlace: (WidgetSpec) -> Unit,
+    extra: @Composable () -> Unit
+) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(spec.name, style = MaterialTheme.typography.titleMedium)
+            WidgetPreview(spec, renderer, scope)
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (canPin) OutlinedButton(onClick = { onPlace(spec) }) { Text("Place") }
+                extra()
+            }
+            if (!canPin) {
+                Text(
+                    "Your launcher cannot place widgets from an app. Add the Inlay widget from the widget list of your launcher.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
     }
 }

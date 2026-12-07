@@ -55,4 +55,42 @@ class WidgetStoreTest {
         store.bind(11, "../../etc/passwd")
         assertEquals(FallbackSpecs.default, store.specFor(11))
     }
+
+    @Test
+    fun allListsSavedSpecs() {
+        store.save(spec)
+        store.save(spec.copy(id = "other", name = "Other"))
+        assertEquals(setOf("card", "other"), store.all().map { it.id }.toSet())
+    }
+
+    @Test
+    fun deleteRemovesFile() {
+        store.save(spec)
+        store.delete("card")
+        assertEquals(emptyList<WidgetSpec>(), store.all())
+        assertEquals(false, File(dir, "card.json").exists())
+    }
+
+    @Test
+    fun boundIdsFindsWidgets() {
+        store.bind(1, "card")
+        store.bind(2, "other")
+        store.bind(3, "card")
+        assertEquals(listOf(1, 3), store.boundIds("card").sorted())
+    }
+
+    @Test
+    fun saveKeepsBindings() {
+        val bound = spec.copy(layers = listOf(RectLayer("r", Frame(0f, 0f, 1f, 1f), bindings = mapOf("width" to "battery.level"))))
+        store.save(bound)
+        store.bind(4, "card")
+        assertEquals(bound, store.specFor(4))
+    }
+
+    @Test
+    fun brokenFileIsSkippedInAll() {
+        store.save(spec)
+        File(dir, "bad.json").writeText("{")
+        assertEquals(listOf("card"), store.all().map { it.id })
+    }
 }

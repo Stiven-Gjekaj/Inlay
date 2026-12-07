@@ -21,6 +21,28 @@ class WidgetStore(private val dir: File, private val prefs: SharedPreferences) {
         }
     }
 
+    /** Every spec that the person saved, sorted by name. A file that this version cannot read is skipped. */
+    fun all(): List<WidgetSpec> = dir.listFiles { f -> f.isFile && f.name.endsWith(".json") }.orEmpty()
+        .mapNotNull { f ->
+            try {
+                SpecJson.decode(f.readText())
+            } catch (e: SpecException) {
+                null
+            } catch (e: IOException) {
+                null
+            }
+        }
+        .sortedBy { it.name.lowercase() }
+
+    fun delete(id: String) {
+        fileFor(id)?.delete()
+    }
+
+    /** The home screen widgets that show the spec [specId]. */
+    fun boundIds(specId: String): List<Int> = prefs.all.entries
+        .filter { it.key.startsWith(KEY_PREFIX) && it.value == specId }
+        .mapNotNull { it.key.removePrefix(KEY_PREFIX).toIntOrNull() }
+
     fun bind(appWidgetId: Int, specId: String) = prefs.edit().putString(key(appWidgetId), specId).apply()
 
     fun unbind(appWidgetId: Int) = prefs.edit().remove(key(appWidgetId)).apply()
@@ -43,9 +65,10 @@ class WidgetStore(private val dir: File, private val prefs: SharedPreferences) {
 
     private fun fileFor(id: String): File? = if (SAFE_ID.matches(id)) File(dir, "$id.json") else null
 
-    private fun key(appWidgetId: Int) = "widget.$appWidgetId"
+    private fun key(appWidgetId: Int) = "$KEY_PREFIX$appWidgetId"
 
     companion object {
+        private const val KEY_PREFIX = "widget."
         private val SAFE_ID = Regex("[A-Za-z0-9_-]{1,64}")
 
         fun of(context: Context): WidgetStore = WidgetStore(

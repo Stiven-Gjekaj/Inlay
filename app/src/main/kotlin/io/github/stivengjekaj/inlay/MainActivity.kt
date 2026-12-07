@@ -7,14 +7,26 @@ import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.lifecycleScope
+import io.github.stivengjekaj.inlay.editor.EditorModel
+import io.github.stivengjekaj.inlay.editor.LayerFactory
+import io.github.stivengjekaj.inlay.editor.ui.EditorScreen
+import io.github.stivengjekaj.inlay.gallery.GalleryActions
 import io.github.stivengjekaj.inlay.gallery.GalleryScreen
 import io.github.stivengjekaj.inlay.gallery.PinResultReceiver
 import io.github.stivengjekaj.inlay.gallery.SampleCatalog
@@ -30,6 +42,9 @@ import io.github.stivengjekaj.inlay.spec.namespaces
 import io.github.stivengjekaj.inlay.ui.InlayTheme
 import io.github.stivengjekaj.inlay.widget.InlayWidgetProvider
 import io.github.stivengjekaj.inlay.widget.WidgetStore
+import io.github.stivengjekaj.inlay.widget.WidgetUpdater
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,20 +54,78 @@ class MainActivity : ComponentActivity() {
         val samples = SampleCatalog(assets).all()
         val manager = AppWidgetManager.getInstance(this)
         Updates.onCreate(this)
+        val store = WidgetStore.of(this)
+        val readValues = { Snapshot(listOf(TimeSource(), BatterySource.of(this), CalendarSource.of(this))).scope() }
         setContent {
             InlayTheme {
-                GalleryScreen(
-                    widgets = samples,
-                    renderer = renderer,
-                    canPin = manager.isRequestPinAppWidgetSupported,
-                    readValues = { Snapshot(listOf(TimeSource(), BatterySource.of(this), CalendarSource.of(this))).scope() },
-                    onPlace = ::place,
-                    footer = { Updates.SettingsSection() },
-                    modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
-                )
+                var editing by remember { mutableStateOf<EditorModel?>(null) }
+                var mine by remember { mutableStateOf(store.all()) }
+                val background = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
+                val model = editing
+                if (model == null) {
+                    GalleryScreen(
+                        myWidgets = mine,
+                        samples = samples,
+                        renderer = renderer,
+                        canPin = manager.isRequestPinAppWidgetSupported,
+                        readValues = readValues,
+                        actions = GalleryActions(
+                            onPlace = ::place,
+                            onNew = { editing = EditorModel(LayerFactory.newWidget(newId())) },
+                            onEdit = { editing = EditorModel(it) },
+                            onEditCopy = { editing = EditorModel(it.copy(id = newId(), name = it.name + " copy")) },
+                            onDelete = { spec ->
+                                val bound = store.boundIds(spec.id)
+                                store.delete(spec.id)
+                                mine = store.all()
+                                refresh(bound)
+                            },
+                            isOnHomeScreen = { store.boundIds(it.id).isNotEmpty() }
+                        ),
+                        modifier = background,
+                        footer = { Updates.SettingsSection() }
+                    )
+                } else {
+                    val close = {
+                        editing = null
+                        mine = store.all()
+                    }
+                    BackHandler(onBack = close)
+                    Surface(background, color = MaterialTheme.colorScheme.background) {
+                        EditorScreen(
+                            model = model,
+                            renderer = renderer,
+                            readValues = readValues,
+                            onSave = { spec ->
+                                save(spec)
+                                mine = store.all()
+                                Toast.makeText(this@MainActivity, "Saved", Toast.LENGTH_SHORT).show()
+                            },
+                            onPlace = { spec ->
+                                save(spec)
+                                place(spec)
+                            },
+                            onBack = close
+                        )
+                    }
+                }
             }
         }
     }
+
+    /** Saves the spec, and draws again each home screen widget that shows it. */
+    private fun save(spec: WidgetSpec) {
+        WidgetStore.of(this).save(spec)
+        refresh(WidgetStore.of(this).boundIds(spec.id))
+    }
+
+    private fun refresh(ids: List<Int>) {
+        if (ids.isEmpty()) return
+        val app = applicationContext
+        lifecycleScope.launch(Dispatchers.Default) { WidgetUpdater.update(app, ids.toIntArray()) }
+    }
+
+    private fun newId(): String = "w" + System.currentTimeMillis().toString(36)
 
     private var pending: WidgetSpec? = null
 
