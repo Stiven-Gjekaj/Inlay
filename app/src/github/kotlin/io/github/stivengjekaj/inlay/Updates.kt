@@ -10,7 +10,9 @@ import io.github.stivengjekaj.inlay.update.UpdateRepository
 import io.github.stivengjekaj.inlay.update.UpdateSettings
 import io.github.stivengjekaj.inlay.update.UpdateState
 import io.github.stivengjekaj.inlay.update.UpdateWorker
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** The github build updates itself from the releases of the repository. */
 object Updates : UpdateEntry {
@@ -33,7 +35,7 @@ object Updates : UpdateEntry {
         val repo = UpdateRepository.get(activity)
         val ready = repo.state.value as? UpdateState.Ready
         val file = ready?.file?.takeIf { it.isFile } ?: repo.check()?.let { repo.download(it) } ?: return
-        ApkInstaller.install(activity, file)
+        withContext(Dispatchers.IO) { ApkInstaller.install(activity, file) }
     }
 
     @Composable
