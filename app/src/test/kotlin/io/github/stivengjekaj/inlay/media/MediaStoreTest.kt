@@ -66,4 +66,11 @@ class MediaStoreTest {
         assertTrue(store.fontFile(name)!!.isFile)
         assertEquals(listOf(name), store.fonts().map { it.first })
     }
+
+    @Test
+    fun boundedReadStopsAtTheLimit() {
+        assertEquals(5, readBounded(java.io.ByteArrayInputStream(ByteArray(5)), 5)!!.size)
+        assertNull(readBounded(java.io.ByteArrayInputStream(ByteArray(6)), 5))
+        assertEquals(0, readBounded(java.io.ByteArrayInputStream(ByteArray(0)), 5)!!.size)
+    }
 }

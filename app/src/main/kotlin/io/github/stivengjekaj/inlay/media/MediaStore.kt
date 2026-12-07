@@ -8,8 +8,10 @@ import android.graphics.Typeface
 import android.net.Uri
 import androidx.core.graphics.scale
 import io.github.stivengjekaj.inlay.render.AssetFontProvider
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import java.security.MessageDigest
 
 /**
@@ -91,10 +93,7 @@ class MediaStore(private val resolver: ContentResolver, private val root: File) 
     }
 
     private fun read(uri: Uri): ByteArray? = try {
-        resolver.openInputStream(uri)?.use { input ->
-            val bytes = input.readNBytes(MAX_INPUT_BYTES + 1)
-            if (bytes.size > MAX_INPUT_BYTES) null else bytes
-        }
+        resolver.openInputStream(uri)?.use { readBounded(it, MAX_INPUT_BYTES) }
     } catch (e: IOException) {
         null
     } catch (e: SecurityException) {
@@ -110,4 +109,17 @@ class MediaStore(private val resolver: ContentResolver, private val root: File) 
 
         fun of(context: Context) = MediaStore(context.contentResolver, context.filesDir)
     }
+}
+
+/** All the bytes of [input], or null when there are more than [max]. It works on Android 12, unlike readNBytes. */
+fun readBounded(input: InputStream, max: Int): ByteArray? {
+    val out = ByteArrayOutputStream()
+    val buf = ByteArray(64 * 1024)
+    while (true) {
+        val n = input.read(buf)
+        if (n < 0) break
+        out.write(buf, 0, n)
+        if (out.size() > max) return null
+    }
+    return out.toByteArray()
 }
