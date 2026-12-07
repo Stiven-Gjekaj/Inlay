@@ -1,6 +1,8 @@
 package io.github.stivengjekaj.inlay.render
 
 import io.github.stivengjekaj.inlay.spec.Frame
+import io.github.stivengjekaj.inlay.spec.RectLayer
+import io.github.stivengjekaj.inlay.spec.Resize
 import io.github.stivengjekaj.inlay.spec.WidgetSpec
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -45,5 +47,26 @@ class PlacementTest {
     fun zeroDesignSizeDoesNotDivideByZero() {
         val p = placementFor(spec(0f, 0f), 100, 100)
         assertTrue(p.scale.isFinite() && p.scale > 0f)
+    }
+
+    @Test
+    fun stretchFillsWideWidget() {
+        val p = placementFor(spec(100f, 100f), 400, 200)
+        val layer = RectLayer("r", Frame(0f, 0f, 100f, 100f), resize = Resize.STRETCH)
+        assertEquals(Frame(-50f, 0f, 200f, 100f), p.layout(layer))
+    }
+
+    @Test
+    fun stretchKeepsRelativePosition() {
+        val p = placementFor(spec(100f, 100f), 400, 200)
+        val layer = RectLayer("r", Frame(50f, 10f, 50f, 20f), resize = Resize.STRETCH)
+        assertEquals(Frame(50f, 10f, 100f, 20f), p.layout(layer))
+    }
+
+    @Test
+    fun scaleLayerIsUnchanged() {
+        val p = placementFor(spec(100f, 100f), 400, 200)
+        val layer = RectLayer("r", Frame(10f, 10f, 20f, 20f))
+        assertEquals(layer.frame, p.layout(layer))
     }
 }

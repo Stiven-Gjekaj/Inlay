@@ -9,6 +9,7 @@ import io.github.stivengjekaj.inlay.spec.Frame
 import io.github.stivengjekaj.inlay.spec.GroupLayer
 import io.github.stivengjekaj.inlay.spec.Layer
 import io.github.stivengjekaj.inlay.spec.RectLayer
+import io.github.stivengjekaj.inlay.spec.Resize
 import io.github.stivengjekaj.inlay.spec.Stop
 import io.github.stivengjekaj.inlay.spec.Stroke
 import io.github.stivengjekaj.inlay.spec.TapAction
@@ -90,5 +91,14 @@ class ShapeRenderTest {
     fun solidFillHasExactColor() {
         val bmp = renderer.render(spec(RectLayer("r", Frame(0f, 0f, 100f, 100f), fill = Fill.Solid(amber))), 20, 20)
         assertEquals(amber.argb, bmp.getPixel(10, 10))
+    }
+
+    @Test
+    fun stretchBackground() {
+        val s = spec(
+            RectLayer("bg", Frame(0f, 0f, 100f, 100f), fill = Fill.Solid(ink), cornerRadius = 20f, resize = Resize.STRETCH),
+            EllipseLayer("dot", Frame(25f, 25f, 50f, 50f), fill = Fill.Solid(amber))
+        )
+        Golden.assertMatches(renderer.render(s, 400, 200), "stretch_background")
     }
 }

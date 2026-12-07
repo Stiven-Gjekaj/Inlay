@@ -15,4 +15,4 @@ data class NativeSlot(val layer: Layer, val rect: PxRect)
  */
 fun nativeSlots(spec: WidgetSpec, placement: Placement): List<NativeSlot> = spec.layers
     .filter { it.isNative && it.visible }
-    .map { NativeSlot(it, placement.toPx(it.frame)) }
+    .map { NativeSlot(it, placement.toPx(placement.layout(it))) }

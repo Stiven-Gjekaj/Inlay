@@ -7,6 +7,7 @@ import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withSave
 import io.github.stivengjekaj.inlay.spec.ClockLayer
 import io.github.stivengjekaj.inlay.spec.EllipseLayer
+import io.github.stivengjekaj.inlay.spec.Frame
 import io.github.stivengjekaj.inlay.spec.GroupLayer
 import io.github.stivengjekaj.inlay.spec.Layer
 import io.github.stivengjekaj.inlay.spec.RectLayer
@@ -40,13 +41,12 @@ class WidgetRenderer(private val fonts: FontProvider) {
         canvas.withSave {
             translate(placement.offsetX, placement.offsetY)
             scale(placement.scale, placement.scale)
-            spec.layers.forEach { drawLayer(this, it) }
+            spec.layers.forEach { drawLayer(this, it, placement.layout(it)) }
         }
     }
 
-    private fun drawLayer(canvas: Canvas, layer: Layer) {
+    private fun drawLayer(canvas: Canvas, layer: Layer, f: Frame = layer.frame) {
         if (!layer.visible || layer.isNative || layer.opacity <= 0f) return
-        val f = layer.frame
         canvas.withSave {
             translate(f.x, f.y)
             if (f.rotation != 0f) rotate(f.rotation, f.width / 2f, f.height / 2f)

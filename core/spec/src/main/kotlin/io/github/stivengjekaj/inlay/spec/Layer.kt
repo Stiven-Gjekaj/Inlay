@@ -16,6 +16,20 @@ sealed interface Layer {
 
     /** Property name to expression. See Binder for the names. */
     val bindings: Map<String, String>
+
+    /** How a top-level layer follows a widget whose aspect differs from the design. */
+    val resize: Resize
+}
+
+@Serializable
+enum class Resize {
+    /** The layer scales with the design, which stays centered. */
+    @SerialName("scale")
+    SCALE,
+
+    /** The layer grows with the extra space of the widget. Its stroke and text keep their size. */
+    @SerialName("stretch")
+    STRETCH
 }
 
 /** A native layer is a view on top of the bitmap. The renderer does not draw it. */
@@ -29,6 +43,7 @@ data class RectLayer(
     override val opacity: Float = 1f,
     override val visible: Boolean = true,
     override val bindings: Map<String, String> = emptyMap(),
+    override val resize: Resize = Resize.SCALE,
     val fill: Fill? = null,
     val stroke: Stroke? = null,
     val cornerRadius: Float = 0f
@@ -42,6 +57,7 @@ data class EllipseLayer(
     override val opacity: Float = 1f,
     override val visible: Boolean = true,
     override val bindings: Map<String, String> = emptyMap(),
+    override val resize: Resize = Resize.SCALE,
     val fill: Fill? = null,
     val stroke: Stroke? = null
 ) : Layer
@@ -67,6 +83,7 @@ data class TextLayer(
     override val opacity: Float = 1f,
     override val visible: Boolean = true,
     override val bindings: Map<String, String> = emptyMap(),
+    override val resize: Resize = Resize.SCALE,
     val text: String,
     val size: Float,
     val color: ArgbColor,
@@ -83,6 +100,7 @@ data class GroupLayer(
     override val opacity: Float = 1f,
     override val visible: Boolean = true,
     override val bindings: Map<String, String> = emptyMap(),
+    override val resize: Resize = Resize.SCALE,
     val children: List<Layer> = emptyList()
 ) : Layer
 
@@ -95,6 +113,7 @@ data class ClockLayer(
     override val opacity: Float = 1f,
     override val visible: Boolean = true,
     override val bindings: Map<String, String> = emptyMap(),
+    override val resize: Resize = Resize.SCALE,
     val format: String,
     val size: Float,
     val color: ArgbColor,
@@ -110,6 +129,7 @@ data class TapLayer(
     override val opacity: Float = 1f,
     override val visible: Boolean = true,
     override val bindings: Map<String, String> = emptyMap(),
+    override val resize: Resize = Resize.SCALE,
     val action: TapAction
 ) : Layer
 
