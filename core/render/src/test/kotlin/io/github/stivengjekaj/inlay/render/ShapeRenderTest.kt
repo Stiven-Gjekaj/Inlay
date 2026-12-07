@@ -1,0 +1,94 @@
+package io.github.stivengjekaj.inlay.render
+
+import android.graphics.Typeface
+import io.github.stivengjekaj.inlay.spec.ArgbColor
+import io.github.stivengjekaj.inlay.spec.ClockLayer
+import io.github.stivengjekaj.inlay.spec.EllipseLayer
+import io.github.stivengjekaj.inlay.spec.Fill
+import io.github.stivengjekaj.inlay.spec.Frame
+import io.github.stivengjekaj.inlay.spec.GroupLayer
+import io.github.stivengjekaj.inlay.spec.Layer
+import io.github.stivengjekaj.inlay.spec.RectLayer
+import io.github.stivengjekaj.inlay.spec.Stop
+import io.github.stivengjekaj.inlay.spec.Stroke
+import io.github.stivengjekaj.inlay.spec.TapAction
+import io.github.stivengjekaj.inlay.spec.TapLayer
+import io.github.stivengjekaj.inlay.spec.WidgetSpec
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [36])
+class ShapeRenderTest {
+    private val renderer = WidgetRenderer { Typeface.DEFAULT }
+    private val amber = ArgbColor(0xFFF4B23E.toInt())
+    private val ink = ArgbColor(0xFF15171C.toInt())
+    private val paper = ArgbColor(0xFFEEEAE0.toInt())
+
+    private fun spec(vararg layers: Layer) = WidgetSpec(id = "t", name = "t", designWidth = 100f, designHeight = 100f, layers = layers.toList())
+
+    private fun assertAllTransparent(spec: WidgetSpec) {
+        val bmp = renderer.render(spec, 50, 50)
+        for (y in 0 until bmp.height) for (x in 0 until bmp.width) assertEquals(0, bmp.getPixel(x, y))
+    }
+
+    @Test
+    fun roundedRectWithStroke() {
+        val s = spec(RectLayer("r", Frame(10f, 10f, 80f, 60f), fill = Fill.Solid(amber), stroke = Stroke(4f, ink), cornerRadius = 12f))
+        Golden.assertMatches(renderer.render(s, 200, 200), "rounded_rect_stroke")
+    }
+
+    @Test
+    fun ellipseWithLinearGradient() {
+        val s = spec(EllipseLayer("e", Frame(10f, 20f, 80f, 60f), fill = Fill.Linear(45f, listOf(Stop(0f, amber), Stop(1f, ink)))))
+        Golden.assertMatches(renderer.render(s, 200, 200), "ellipse_linear_45")
+    }
+
+    @Test
+    fun rotatedGroupWithOpacity() {
+        val s = spec(
+            RectLayer("bg", Frame(0f, 0f, 100f, 100f), fill = Fill.Solid(paper)),
+            GroupLayer(
+                "g",
+                Frame(20f, 20f, 60f, 60f, rotation = 30f),
+                opacity = 0.5f,
+                children = listOf(
+                    RectLayer("a", Frame(0f, 0f, 30f, 60f), fill = Fill.Solid(amber)),
+                    RectLayer("b", Frame(30f, 0f, 30f, 60f), fill = Fill.Solid(ink))
+                )
+            )
+        )
+        Golden.assertMatches(renderer.render(s, 200, 200), "group_rotated_half")
+    }
+
+    @Test
+    fun nativeLayersDrawNothing() = assertAllTransparent(
+        spec(
+            ClockLayer("c", Frame(0f, 0f, 100f, 50f), format = "HH:mm", size = 20f, color = ink),
+            TapLayer("t", Frame(0f, 0f, 100f, 100f), action = TapAction.OpenInlay)
+        )
+    )
+
+    @Test
+    fun hiddenLayerDrawsNothing() = assertAllTransparent(
+        spec(RectLayer("r", Frame(0f, 0f, 100f, 100f), visible = false, fill = Fill.Solid(ink)))
+    )
+
+    @Test
+    fun zeroSizeGivesOnePixel() {
+        val bmp = renderer.render(spec(RectLayer("r", Frame(0f, 0f, 100f, 100f), fill = Fill.Solid(ink))), 0, 0)
+        assertEquals(1, bmp.width)
+        assertEquals(1, bmp.height)
+    }
+
+    @Test
+    fun solidFillHasExactColor() {
+        val bmp = renderer.render(spec(RectLayer("r", Frame(0f, 0f, 100f, 100f), fill = Fill.Solid(amber))), 20, 20)
+        assertEquals(amber.argb, bmp.getPixel(10, 10))
+    }
+}

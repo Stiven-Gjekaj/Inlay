@@ -28,3 +28,8 @@ dependencies {
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
 }
+
+// -Pinlay.recordGoldens=true writes the missing golden images of the renderer tests.
+tasks.withType<Test>().configureEach {
+    systemProperty("inlay.recordGoldens", providers.gradleProperty("inlay.recordGoldens").getOrElse("false"))
+}
