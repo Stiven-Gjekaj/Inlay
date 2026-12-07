@@ -1,0 +1,137 @@
+package io.github.stivengjekaj.inlay.editor
+
+import io.github.stivengjekaj.inlay.spec.Frame
+import io.github.stivengjekaj.inlay.spec.RectLayer
+import io.github.stivengjekaj.inlay.spec.Resize
+import io.github.stivengjekaj.inlay.spec.TextLayer
+import io.github.stivengjekaj.inlay.spec.WidgetSpec
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class EditorModelTest {
+    private val start = WidgetSpec(id = "w", name = "W", designWidth = 200f, designHeight = 100f, layers = listOf(RectLayer("bg", Frame(0f, 0f, 200f, 100f))))
+
+    private fun model() = EditorModel(start)
+
+    private val EditorModel.spec get() = state.value.spec
+
+    @Test
+    fun addSelectsNewLayer() {
+        val m = model()
+        m.add(LayerKind.ELLIPSE)
+        assertEquals(2, m.spec.layers.size)
+        assertEquals(m.spec.layers.last().id, m.state.value.selected)
+    }
+
+    @Test
+    fun deleteClearsSelection() {
+        val m = model()
+        m.select("bg")
+        m.delete("bg")
+        assertTrue(m.spec.layers.isEmpty())
+        assertNull(m.state.value.selected)
+    }
+
+    @Test
+    fun undoRedoRoundTrip() {
+        val m = model()
+        m.add(LayerKind.TEXT)
+        val after = m.spec
+        m.undo()
+        assertEquals(start, m.spec)
+        assertTrue(m.state.value.canRedo)
+        m.redo()
+        assertEquals(after, m.spec)
+    }
+
+    @Test
+    fun newEditClearsRedo() {
+        val m = model()
+        m.add(LayerKind.TEXT)
+        m.undo()
+        m.add(LayerKind.RECT)
+        assertFalse(m.state.value.canRedo)
+    }
+
+    @Test
+    fun gestureIsOneUndoStep() {
+        val m = model()
+        m.beginGesture()
+        repeat(10) { m.setFrame("bg", Frame(it.toFloat(), 0f, 200f, 100f)) }
+        m.endGesture()
+        assertEquals(9f, m.spec.layers[0].frame.x)
+        m.undo()
+        assertEquals(0f, m.spec.layers[0].frame.x)
+        assertFalse(m.state.value.canUndo)
+    }
+
+    @Test
+    fun undoStackIsBounded() {
+        val m = model()
+        repeat(150) { m.setFrame("bg", Frame(it.toFloat() + 1f, 0f, 200f, 100f)) }
+        var undone = 0
+        while (m.state.value.canUndo) {
+            m.undo()
+            undone++
+        }
+        assertEquals(100, undone)
+    }
+
+    @Test
+    fun duplicateGivesUniqueIds() {
+        val m = model()
+        m.duplicate("bg")
+        m.duplicate("bg")
+        assertEquals(listOf("bg", "bg-2", "bg-3"), m.spec.layers.map { it.id })
+    }
+
+    @Test
+    fun moveUpChangesOrder() {
+        val m = model()
+        m.add(LayerKind.RECT)
+        val added = m.spec.layers.last().id
+        m.moveDown(added)
+        assertEquals(added, m.spec.layers.first().id)
+        m.moveUp(added)
+        assertEquals(added, m.spec.layers.last().id)
+    }
+
+    @Test
+    fun resizeKeepsMinimumSize() {
+        val m = model()
+        m.setFrame("bg", Frame(0f, 0f, -5f, 0f))
+        assertEquals(1f, m.spec.layers[0].frame.width)
+        assertEquals(1f, m.spec.layers[0].frame.height)
+    }
+
+    @Test
+    fun updateChangesOneLayer() {
+        val m = model()
+        m.update("bg") { (it as RectLayer).copy(cornerRadius = 12f) }
+        assertEquals(12f, (m.spec.layers[0] as RectLayer).cornerRadius)
+    }
+
+    @Test
+    fun designSizeChanges() {
+        val m = model()
+        m.setDesignSize(110f, 110f)
+        assertEquals(110f, m.spec.designWidth)
+        m.undo()
+        assertEquals(200f, m.spec.designWidth)
+    }
+
+    @Test
+    fun newWidgetHasCardAndText() {
+        val w = LayerFactory.newWidget("mine")
+        assertEquals(250f, w.designWidth)
+        assertEquals(110f, w.designHeight)
+        assertEquals(Resize.STRETCH, w.layers[0].resize)
+        assertEquals("Hello", (w.layers[1] as TextLayer).text)
+    }
+
+    @Test
+    fun uniqueIdCountsUp() = assertEquals("rect-3", uniqueId("rect", setOf("rect", "rect-2")))
+}

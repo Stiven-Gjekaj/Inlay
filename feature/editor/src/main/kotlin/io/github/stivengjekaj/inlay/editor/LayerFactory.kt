@@ -1,0 +1,98 @@
+package io.github.stivengjekaj.inlay.editor
+
+import io.github.stivengjekaj.inlay.spec.ArgbColor
+import io.github.stivengjekaj.inlay.spec.ClockLayer
+import io.github.stivengjekaj.inlay.spec.EllipseLayer
+import io.github.stivengjekaj.inlay.spec.Fill
+import io.github.stivengjekaj.inlay.spec.Frame
+import io.github.stivengjekaj.inlay.spec.GroupLayer
+import io.github.stivengjekaj.inlay.spec.Layer
+import io.github.stivengjekaj.inlay.spec.RectLayer
+import io.github.stivengjekaj.inlay.spec.Resize
+import io.github.stivengjekaj.inlay.spec.TapAction
+import io.github.stivengjekaj.inlay.spec.TapLayer
+import io.github.stivengjekaj.inlay.spec.TextAlign
+import io.github.stivengjekaj.inlay.spec.TextLayer
+import io.github.stivengjekaj.inlay.spec.WidgetSpec
+
+/** The kinds of layer that the add menu offers. */
+enum class LayerKind { RECT, ELLIPSE, TEXT, CLOCK, TAP }
+
+/** The colors of new layers. They match the logo of Inlay. */
+object EditorColors {
+    val ink = ArgbColor(0xFF15171C.toInt())
+    val paper = ArgbColor(0xFFEEEAE0.toInt())
+    val amber = ArgbColor(0xFFF4B23E.toInt())
+    val teal = ArgbColor(0xFF6FC3B2.toInt())
+}
+
+object LayerFactory {
+    /** A new layer at the center of the design, at half the design width. */
+    fun create(kind: LayerKind, id: String, designWidth: Float, designHeight: Float): Layer {
+        val w = designWidth / 2f
+        val h = when (kind) {
+            LayerKind.TEXT, LayerKind.CLOCK -> minOf(designHeight / 2f, 32f)
+            LayerKind.TAP -> designHeight
+            else -> minOf(designHeight / 2f, w)
+        }
+        val frame = if (kind == LayerKind.TAP) {
+            Frame(0f, 0f, designWidth, designHeight)
+        } else {
+            Frame((designWidth - w) / 2f, (designHeight - h) / 2f, w, h)
+        }
+        return when (kind) {
+            LayerKind.RECT -> RectLayer(id, frame, fill = Fill.Solid(EditorColors.amber), cornerRadius = 12f)
+            LayerKind.ELLIPSE -> EllipseLayer(id, frame, fill = Fill.Solid(EditorColors.teal))
+            LayerKind.TEXT -> TextLayer(id, frame, text = "Text", size = 20f, color = EditorColors.paper, align = TextAlign.CENTER)
+            LayerKind.CLOCK -> ClockLayer(id, frame, format = "HH:mm", size = 24f, color = EditorColors.paper, align = TextAlign.CENTER)
+            LayerKind.TAP -> TapLayer(id, frame, action = TapAction.OpenInlay)
+        }
+    }
+
+    /** A new widget: a card that stretches, with a centered text. A person changes it from there. */
+    fun newWidget(id: String): WidgetSpec = WidgetSpec(
+        id = id,
+        name = "My widget",
+        designWidth = 250f,
+        designHeight = 110f,
+        layers = listOf(
+            RectLayer("card", Frame(0f, 0f, 250f, 110f), fill = Fill.Solid(EditorColors.ink), cornerRadius = 24f, resize = Resize.STRETCH),
+            TextLayer("text", Frame(20f, 35f, 210f, 40f), text = "Hello", size = 28f, color = EditorColors.paper, align = TextAlign.CENTER)
+        )
+    )
+}
+
+/** [base], or [base]-2, [base]-3, and so on: the first one that is not taken. */
+fun uniqueId(base: String, taken: Set<String>): String {
+    if (base !in taken) return base
+    var n = 2
+    while ("$base-$n" in taken) n++
+    return "$base-$n"
+}
+
+fun Layer.withFrame(frame: Frame): Layer = when (this) {
+    is RectLayer -> copy(frame = frame)
+    is EllipseLayer -> copy(frame = frame)
+    is TextLayer -> copy(frame = frame)
+    is GroupLayer -> copy(frame = frame)
+    is ClockLayer -> copy(frame = frame)
+    is TapLayer -> copy(frame = frame)
+}
+
+fun Layer.withId(id: String): Layer = when (this) {
+    is RectLayer -> copy(id = id)
+    is EllipseLayer -> copy(id = id)
+    is TextLayer -> copy(id = id)
+    is GroupLayer -> copy(id = id)
+    is ClockLayer -> copy(id = id)
+    is TapLayer -> copy(id = id)
+}
+
+fun Layer.withVisible(visible: Boolean): Layer = when (this) {
+    is RectLayer -> copy(visible = visible)
+    is EllipseLayer -> copy(visible = visible)
+    is TextLayer -> copy(visible = visible)
+    is GroupLayer -> copy(visible = visible)
+    is ClockLayer -> copy(visible = visible)
+    is TapLayer -> copy(visible = visible)
+}
