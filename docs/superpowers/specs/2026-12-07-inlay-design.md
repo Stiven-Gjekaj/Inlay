@@ -149,8 +149,9 @@ migrations, like the theme spec of Margin.
 - Now playing: title, artist, album art, state. This needs notification
   access. The app asks for it only when a widget uses the source.
 - Device: storage free, memory, Wi-Fi name, ringer mode.
-- Weather (my call): Open-Meteo, which needs no key. It is off by default
-  and it is the only network use of the app.
+- Weather (my call): Open-Meteo, which needs no key. It is off by default.
+  With the update check (section 7.12), it is one of the two network uses of
+  the app.
 
 ### 7.6 Plugins
 
@@ -205,6 +206,7 @@ migrations, like the theme spec of Margin.
 | Module | Contents |
 |---|---|
 | `:app` | Activity, navigation, widget provider, settings |
+| `:core:update` | The update check, download, and install (only in the `github` flavor) |
 | `:core:spec` | Spec data classes, JSON, migrations. Pure Kotlin |
 | `:core:expr` | Expression parser and evaluator. Pure Kotlin |
 | `:core:render` | Canvas renderer |
@@ -222,6 +224,30 @@ migrations, like the theme spec of Margin.
 - Golden image tests for `:core:render`: one spec gives one known bitmap.
 - A device test that places a widget and compares a screenshot of the home
   screen with the editor render.
+
+### 7.12 Auto-updater
+
+Decided by the owner. This section follows Margin's updater.
+
+- Once each day, a WorkManager job asks
+  `https://api.github.com/repos/Stiven-Gjekaj/Inlay/releases/latest` for the
+  newest release. It skips drafts, pre-releases, and versions that are not
+  newer than the installed version.
+- It picks the APK for the first processor type of the device, or the
+  universal APK. It refuses an address outside
+  `https://github.com/Stiven-Gjekaj/Inlay/releases/download/`.
+- On an unmetered network it downloads the APK to the cache, checks the size,
+  and checks that the signing certificate is the same as the certificate of
+  the installed app. Then it shows a notification: "Inlay <version> is
+  ready".
+- A tap installs the APK with a `PackageInstaller` session and
+  `setRequireUserAction(USER_ACTION_NOT_REQUIRED)`. Android asks the person to
+  confirm until Inlay is the installer of record.
+- Settings: "Check for updates" (on by default), "Download on Wi-Fi only" (on
+  by default), and a "Check now" button with the release notes.
+- A debug build never checks.
+- Build flavors: `github` has the updater. `fdroid` has no updater code, no
+  network permission for it, and no `REQUEST_INSTALL_PACKAGES`.
 
 ## 8. Left to the builder
 
