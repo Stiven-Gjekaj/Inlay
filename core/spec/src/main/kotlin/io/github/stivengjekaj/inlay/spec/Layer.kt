@@ -89,7 +89,8 @@ data class ClockLayer(
     override val visible: Boolean = true,
     val format: String,
     val size: Float,
-    val color: ArgbColor
+    val color: ArgbColor,
+    val align: TextAlign = TextAlign.START
 ) : Layer
 
 /** A native area that does [action] when the person taps it. */

@@ -35,7 +35,7 @@ class SpecJsonTest {
                 visible = false,
                 children = listOf(RectLayer(id = "gr", frame = Frame(0f, 0f, 10f, 10f)))
             ),
-            ClockLayer(id = "c", frame = Frame(100f, 50f, 100f, 30f), format = "HH:mm", size = 24f, color = white),
+            ClockLayer(id = "c", frame = Frame(100f, 50f, 100f, 30f), format = "HH:mm", size = 24f, color = white, align = TextAlign.END),
             TapLayer(id = "tap", frame = Frame(0f, 0f, 200f, 100f), action = TapAction.OpenApp("com.example")),
             TapLayer(id = "tap2", frame = Frame(0f, 0f, 20f, 20f), action = TapAction.OpenInlay)
         )

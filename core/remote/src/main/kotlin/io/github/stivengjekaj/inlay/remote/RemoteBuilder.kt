@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.util.SizeF
 import android.util.TypedValue
+import android.view.Gravity
 import android.widget.RemoteViews
 import io.github.stivengjekaj.inlay.render.Placement
 import io.github.stivengjekaj.inlay.render.WidgetRenderer
@@ -11,6 +12,7 @@ import io.github.stivengjekaj.inlay.render.placementFor
 import io.github.stivengjekaj.inlay.spec.ClockLayer
 import io.github.stivengjekaj.inlay.spec.TapAction
 import io.github.stivengjekaj.inlay.spec.TapLayer
+import io.github.stivengjekaj.inlay.spec.TextAlign
 import io.github.stivengjekaj.inlay.spec.WidgetSpec
 import kotlin.math.roundToInt
 
@@ -64,6 +66,7 @@ class RemoteBuilder(
                 view.setCharSequence(id, "setFormat24Hour", layer.format)
                 view.setTextViewTextSize(id, px, layer.size * placement.scale)
                 view.setTextColor(id, layer.color.argb)
+                view.setInt(id, "setGravity", gravityOf(layer.align))
             }
 
             is TapLayer -> view.setOnClickPendingIntent(id, tapIntent(layer.action))
@@ -71,6 +74,12 @@ class RemoteBuilder(
             else -> Unit
         }
         return view
+    }
+
+    private fun gravityOf(align: TextAlign): Int = Gravity.CENTER_VERTICAL or when (align) {
+        TextAlign.START -> Gravity.START
+        TextAlign.CENTER -> Gravity.CENTER_HORIZONTAL
+        TextAlign.END -> Gravity.END
     }
 
     private companion object {

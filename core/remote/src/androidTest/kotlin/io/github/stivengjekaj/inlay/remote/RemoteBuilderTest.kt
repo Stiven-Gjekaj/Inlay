@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -20,6 +21,7 @@ import io.github.stivengjekaj.inlay.spec.Layer
 import io.github.stivengjekaj.inlay.spec.RectLayer
 import io.github.stivengjekaj.inlay.spec.TapAction
 import io.github.stivengjekaj.inlay.spec.TapLayer
+import io.github.stivengjekaj.inlay.spec.TextAlign
 import io.github.stivengjekaj.inlay.spec.TextLayer
 import io.github.stivengjekaj.inlay.spec.WidgetSpec
 import kotlin.math.abs
@@ -81,6 +83,13 @@ class RemoteBuilderTest {
         assertEquals(200, clock.width)
         assertEquals(100, clock.height)
         assertEquals("HH:mm", clock.format24Hour.toString())
+    }
+
+    @Test
+    fun clockCenterAlignSetsGravity() {
+        val s = spec(ClockLayer("c", Frame(10f, 10f, 50f, 25f), format = "HH:mm", size = 12f, color = ink, align = TextAlign.CENTER))
+        val clock = find(applyAt(s, 1000, 400)) { it is TextClock } as TextClock
+        assertEquals(Gravity.CENTER, clock.gravity and Gravity.CENTER)
     }
 
     @Test
