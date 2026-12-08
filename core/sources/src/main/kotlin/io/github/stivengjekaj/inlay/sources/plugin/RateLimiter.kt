@@ -29,6 +29,20 @@ class RateLimiter(private val intervalMillis: Long = 30_000, private val now: ()
         return Decision.Later(previous + intervalMillis)
     }
 
+    /**
+     * True when [key] may cause an update now. Unlike [offer], a false answer plans nothing: the caller drops the
+     * event. A caller that gets [Decision.Later] from [offer] must call [done] when the late update runs.
+     */
+    @Synchronized
+    fun tryNow(key: String): Boolean {
+        if (key in waiting) return false
+        val t = now()
+        val previous = last[key]
+        if (previous != null && t - previous < intervalMillis) return false
+        last[key] = t
+        return true
+    }
+
     /** The update that waited for [key] ran. */
     @Synchronized
     fun done(key: String) {

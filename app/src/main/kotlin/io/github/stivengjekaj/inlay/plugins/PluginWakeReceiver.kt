@@ -15,7 +15,7 @@ import io.github.stivengjekaj.inlay.widget.WidgetUpdater
 class PluginWakeReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != PluginContract.ACTION_CHANGED) return
-        if (limiter.offer(KEY) != RateLimiter.Decision.Now) return
+        if (!limiter.tryNow(KEY)) return
         WidgetUpdater.updateAllAsync(context, goAsync())
     }
 

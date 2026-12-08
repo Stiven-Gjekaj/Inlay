@@ -45,4 +45,15 @@ class RateLimiterTest {
         now = 30_005
         assertEquals(RateLimiter.Decision.Later(60_000), limiter.offer("a"))
     }
+
+    @Test
+    fun tryNowNeverBlocksTheKey() {
+        var now = 0L
+        val limiter = RateLimiter(30_000) { now }
+        assertEquals(true, limiter.tryNow("wake"))
+        now = 10
+        assertEquals(false, limiter.tryNow("wake"))
+        now = 30_000
+        assertEquals(true, limiter.tryNow("wake"))
+    }
 }
