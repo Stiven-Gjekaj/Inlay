@@ -118,7 +118,7 @@ class ShapeRenderTest {
     @Test
     fun sweepFill() {
         val s =
-            spec(EllipseLayer("e", Frame(0f, 0f, 100f, 100f), fill = Fill.Sweep(0.5f, 0.5f, -90f, listOf(Stop(0f, amber), Stop(0.5f, paper), Stop(1f, amber)))))
+            spec(RectLayer("r", Frame(0f, 0f, 100f, 100f), fill = Fill.Sweep(0.5f, 0.5f, -90f, listOf(Stop(0f, amber), Stop(0.5f, paper), Stop(1f, amber)))))
         Golden.assertMatches(renderer.render(s, 200, 200), "sweep_fill")
     }
 
