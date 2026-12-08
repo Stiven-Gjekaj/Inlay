@@ -8,6 +8,19 @@ Inlay is not on Google Play. You install it from an APK file. Inlay needs
 Android 12 or later. This guide tells you how to install it, how to update
 it, and how to make the release key.
 
+## F-Droid or GitHub
+
+Inlay has two builds. They do the same work.
+
+- The **F-Droid** build comes from F-Droid, which updates it. It has no update
+  check of its own.
+- The **GitHub** build comes from the releases on GitHub. It checks for a new
+  release each day, and installs it when you tap the notification.
+
+The two builds have different signing keys. To change from one to the other,
+first share your widgets as files, then uninstall Inlay, install the other
+build, and import the files.
+
 ## Which APK to use
 
 Each release on GitHub has four APK files:
@@ -55,6 +68,19 @@ must remove the app and install it again. Your widgets are in the app, so they
 go with it.
 
 The F-Droid build has no updater. F-Droid updates it.
+
+## Permissions and network
+
+Inlay asks for each permission only when a widget needs it.
+
+| Feature | What Inlay asks for | When |
+|---|---|---|
+| Calendar | Read the calendars | You place a widget that reads `calendar`. |
+| Now playing | Notification access | You place a widget that reads `media`. Inlay reads no notification. It uses the access only to see the media sessions. |
+| Weather | The network | You turn weather on in **Weather** and choose a place. Inlay sends only that place to Open-Meteo. |
+| Plugins | Nothing | You turn a plugin on in **Plugins**. A plugin is a separate app with its own permissions. |
+
+Inlay never asks for your location. It has no account and no analytics.
 
 ## The release key
 
