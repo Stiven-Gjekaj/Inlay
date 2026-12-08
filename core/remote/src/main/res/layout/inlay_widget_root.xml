@@ -35,4 +35,10 @@
         android:scrollbars="none"
         android:visibility="gone" />
 
+    <!-- The clocks and tap areas. Each update empties it first, because a host can reapply an update to old views. -->
+    <FrameLayout
+        android:id="@+id/inlay_natives"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
 </FrameLayout>

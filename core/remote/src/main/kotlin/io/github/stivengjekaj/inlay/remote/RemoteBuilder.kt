@@ -56,7 +56,8 @@ class RemoteBuilder(
             root.setViewVisibility(id, android.view.View.VISIBLE)
             root.setRemoteAdapter(id, listItems(slot, slot.layer as ListLayer, placement, rows[slot.layer.id].orEmpty()))
         }
-        slots.filter { it.layer !is ListLayer }.forEach { slot -> root.addView(R.id.inlay_root, nativeView(slot, placement)) }
+        root.removeAllViews(R.id.inlay_natives)
+        slots.filter { it.layer !is ListLayer }.forEach { slot -> root.addView(R.id.inlay_natives, nativeView(slot, placement)) }
         return root
     }
 
