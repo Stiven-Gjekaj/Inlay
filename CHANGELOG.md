@@ -18,9 +18,15 @@ Each big milestone of the build plan ends with a release. A tag such as
 The first stable release.
 
 - Typing in a field of the editor is one undo step, not one step for each
-  key.
+  key. This includes the number fields, the color fields, and the sliders.
+- Edit the row of a list layer by layer: tap **Edit the row** in the
+  properties of the list.
 - A tap in the editor selects a layer where it shows, also when a binding
   moves it.
+- The drag handles of a layer that a binding moves sit where the layer shows.
+- A list or a clock keeps its opacity on the home screen.
+- A widget with the album art of now playing can go as a short text.
+- A shared widget takes the fonts and pictures of its list rows with it.
 - The gallery reads the data of its previews in the background.
 - Widgets follow a change of the wallpaper colors in a few seconds while Inlay
   runs.
