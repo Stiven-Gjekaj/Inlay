@@ -26,6 +26,7 @@ class EditorModel(initial: WidgetSpec) {
     val state: StateFlow<EditorState> = _state.asStateFlow()
 
     fun select(id: String?) {
+        mergeRun = null
         selected = id?.takeIf { findLayer(spec.layers, it) != null }
         publish()
     }
@@ -78,10 +79,26 @@ class EditorModel(initial: WidgetSpec) {
         commit(spec.copy(layers = list))
     }
 
-    /** Changes the layer [id], at the top level or inside a group. */
-    fun update(id: String, change: (Layer) -> Layer) {
-        commit(spec.copy(layers = mapLayers(spec.layers, id, change)))
+    /**
+     * Changes the layer [id], at the top level or inside a group. Changes with the same [mergeKey] on the same layer, one after the other, are one undo
+     * step, so that typing a word in a field is one step. Any other change, a selection, undo, or redo ends the run.
+     */
+    fun update(id: String, mergeKey: String? = null, change: (Layer) -> Layer) {
+        val next = spec.copy(layers = mapLayers(spec.layers, id, change))
+        if (next == spec) return
+        val run = mergeKey?.let { id to it }
+        if (run != null && run == mergeRun && gestureBase == null && undo.isNotEmpty()) {
+            spec = next
+            redo.clear()
+            publish()
+            return
+        }
+        commit(next)
+        mergeRun = run
     }
+
+    // The layer and the field of the run of changes that update() merges into one undo step.
+    private var mergeRun: Pair<String, String>? = null
 
     /** Puts the layer into a new group with the same frame. The layer keeps its place on the canvas. */
     fun wrapInGroup(id: String) {
@@ -120,6 +137,7 @@ class EditorModel(initial: WidgetSpec) {
     fun rename(name: String) = commit(spec.copy(name = name))
 
     fun beginGesture() {
+        mergeRun = null
         if (gestureBase == null) gestureBase = spec
     }
 
@@ -131,6 +149,7 @@ class EditorModel(initial: WidgetSpec) {
     }
 
     fun undo() {
+        mergeRun = null
         val previous = undo.removeLastOrNull() ?: return
         redo.addLast(spec)
         spec = previous
@@ -139,6 +158,7 @@ class EditorModel(initial: WidgetSpec) {
     }
 
     fun redo() {
+        mergeRun = null
         val next = redo.removeLastOrNull() ?: return
         undo.addLast(spec)
         spec = next
@@ -147,6 +167,7 @@ class EditorModel(initial: WidgetSpec) {
     }
 
     private fun commit(next: WidgetSpec) {
+        mergeRun = null
         if (next == spec) return
         if (gestureBase == null) push(spec)
         spec = next

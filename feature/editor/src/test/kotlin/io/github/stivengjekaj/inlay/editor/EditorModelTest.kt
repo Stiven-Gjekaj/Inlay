@@ -171,4 +171,46 @@ class EditorModelTest {
         m.setMask("g", true)
         assertTrue((m.spec.layers[0] as GroupLayer).mask)
     }
+
+    private fun withText() = EditorModel(
+        start.copy(layers = start.layers + TextLayer("t", Frame(0f, 0f, 100f, 20f), text = "", size = 10f, color = EditorColors.paper))
+    )
+
+    private fun EditorModel.type(text: String, key: String = "text") = update("t", key) { (it as TextLayer).copy(text = text) }
+
+    private fun EditorModel.text() = (findLayer(spec.layers, "t") as TextLayer).text
+
+    @Test
+    fun typingIsOneUndoStep() {
+        val m = withText()
+        listOf("H", "He", "Hel", "Hell", "Hello").forEach { m.type(it) }
+        assertEquals("Hello", m.text())
+        m.undo()
+        assertEquals("", m.text())
+        assertFalse(m.state.value.canUndo)
+    }
+
+    @Test
+    fun otherFieldStartsANewStep() {
+        val m = withText()
+        m.type("Hi")
+        m.update("t", "size") { (it as TextLayer).copy(size = 20f) }
+        m.type("Hi!")
+        m.undo()
+        assertEquals("Hi", m.text())
+        m.undo()
+        m.undo()
+        assertEquals("", m.text())
+    }
+
+    @Test
+    fun selectEndsTheRun() {
+        val m = withText()
+        m.type("A")
+        m.select("bg")
+        m.select("t")
+        m.type("AB")
+        m.undo()
+        assertEquals("A", m.text())
+    }
 }

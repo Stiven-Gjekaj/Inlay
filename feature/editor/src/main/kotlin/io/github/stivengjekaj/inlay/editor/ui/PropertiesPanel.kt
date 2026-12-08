@@ -57,7 +57,7 @@ fun PropertiesPanel(
         return
     }
     val id = layer.id
-    fun change(f: (Layer) -> Layer) = model.update(id, f)
+    fun change(mergeKey: String? = null, f: (Layer) -> Layer) = model.update(id, mergeKey, f)
     fun bindingOf(key: String) = layer.bindings[key]
     fun bind(key: String, expression: String?) = change { l ->
         l.withBindings(if (expression == null) l.bindings - key else l.bindings + (key to expression))
@@ -82,7 +82,7 @@ fun PropertiesPanel(
         Bindable("Opacity", bindingOf("opacity"), { bind("opacity", it) }) {
             Column {
                 Text("Opacity ${(layer.opacity * 100).toInt()}%", style = MaterialTheme.typography.bodyMedium)
-                Slider(value = layer.opacity, onValueChange = { v -> change { it.withOpacity(v) } }, valueRange = 0f..1f)
+                Slider(value = layer.opacity, onValueChange = { v -> change("opacity") { it.withOpacity(v) } }, valueRange = 0f..1f)
             }
         }
         Text("When the widget is wider or taller than the design", style = MaterialTheme.typography.labelLarge)
@@ -109,7 +109,7 @@ fun PropertiesPanel(
                         value = text,
                         onValueChange = { t ->
                             text = t
-                            change { (it as TextLayer).copy(text = t) }
+                            change("text") { (it as TextLayer).copy(text = t) }
                         },
                         label = { Text("Text") },
                         supportingText = { Text("Put a value in braces, such as {battery.level}%") },
@@ -131,7 +131,7 @@ fun PropertiesPanel(
                     value = format,
                     onValueChange = { t ->
                         format = t
-                        change { (it as ClockLayer).copy(format = t) }
+                        change("format") { (it as ClockLayer).copy(format = t) }
                     },
                     label = { Text("Format") },
                     supportingText = { Text("HH:mm, h:mm a, EEEE d MMMM, and so on. The clock ticks by itself.") },
@@ -176,7 +176,7 @@ fun PropertiesPanel(
                         value = pkg,
                         onValueChange = { t ->
                             pkg = t
-                            change { (it as TapLayer).copy(action = TapAction.OpenApp(t.trim())) }
+                            change("package") { (it as TapLayer).copy(action = TapAction.OpenApp(t.trim())) }
                         },
                         label = { Text("App package, such as com.google.android.calendar") },
                         modifier = Modifier.fillMaxWidth()
@@ -200,7 +200,7 @@ fun PropertiesPanel(
             is PathLayer -> {
                 FillEditor(layer.fill, bindingOf("fill.color"), { bind("fill.color", it) }) { fill -> change { (it as PathLayer).copy(fill = fill) } }
                 StrokeEditor(layer.stroke) { s -> change { (it as PathLayer).copy(stroke = s) } }
-                PathDataEditor(layer) { data -> change { (it as PathLayer).copy(data = data) } }
+                PathDataEditor(layer) { data -> change("data") { (it as PathLayer).copy(data = data) } }
             }
 
             is ListLayer -> {
@@ -209,7 +209,7 @@ fun PropertiesPanel(
                     value = source,
                     onValueChange = { t ->
                         source = t
-                        change { (it as ListLayer).copy(source = t.trim()) }
+                        change("source") { (it as ListLayer).copy(source = t.trim()) }
                     },
                     label = { Text("Source") },
                     supportingText = { Text("A list of values, such as calendar.events. A row reads its item as item.title.") },
