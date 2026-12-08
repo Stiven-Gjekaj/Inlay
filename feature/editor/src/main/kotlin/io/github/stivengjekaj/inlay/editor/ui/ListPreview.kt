@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalDensity
@@ -31,7 +32,7 @@ fun ListPreview(slot: NativeSlot, list: ListLayer, placement: Placement, scope: 
         ListRows.rows(list, scope, listRowWidthUnits(slot, placement)).take(visible).map { renderer.render(it, w, rowPx).asImageBitmap() }
     }
     with(LocalDensity.current) {
-        Column(Modifier.offset { IntOffset(slot.rect.left, slot.rect.top) }.size(w.toDp(), slot.rect.height.toDp()).clipToBounds()) {
+        Column(Modifier.offset { IntOffset(slot.rect.left, slot.rect.top) }.size(w.toDp(), slot.rect.height.toDp()).clipToBounds().alpha(list.opacity)) {
             bitmaps.forEach { Image(it, contentDescription = null, modifier = Modifier.size(w.toDp(), rowPx.toDp())) }
         }
     }

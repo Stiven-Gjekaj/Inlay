@@ -56,6 +56,8 @@ class RemoteBuilder(
             val id = LIST_IDS[i]
             place(root, id, slot)
             root.setViewVisibility(id, android.view.View.VISIBLE)
+            // A host reapplies an update to the same views, so each update sets the opacity again.
+            root.setFloat(id, "setAlpha", slot.layer.opacity)
             root.setRemoteAdapter(id, listItems(slot, slot.layer as ListLayer, placement, scope))
         }
         root.removeAllViews(R.id.inlay_natives)
@@ -90,6 +92,7 @@ class RemoteBuilder(
         val view = RemoteViews(context.packageName, layout)
         val px = TypedValue.COMPLEX_UNIT_PX
         place(view, id, slot)
+        view.setFloat(id, "setAlpha", slot.layer.opacity)
         when (val layer = slot.layer) {
             is ClockLayer -> {
                 view.setCharSequence(id, "setFormat12Hour", layer.format)

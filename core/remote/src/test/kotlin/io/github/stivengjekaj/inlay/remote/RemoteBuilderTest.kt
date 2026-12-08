@@ -61,4 +61,29 @@ class RemoteBuilderTest {
         assertEquals(BitmapSize(600, 40), listRowSize(slot, list, placement))
         assertEquals(300f, listRowWidthUnits(slot, placement))
     }
+
+    private fun listSpec(opacity: Float) = WidgetSpec(
+        id = "l",
+        name = "l",
+        designWidth = 200f,
+        designHeight = 100f,
+        layers = listOf(ListLayer("list", Frame(0f, 0f, 200f, 100f), opacity = opacity, source = "s", rowHeight = 20f))
+    )
+
+    @Test
+    fun aListKeepsItsOpacity() {
+        val size = BitmapSize(400, 200)
+        val view = builder.buildOne(listSpec(0.4f), size).apply(context, FrameLayout(context))
+        assertEquals(0.4f, view.findViewById<android.view.View>(R.id.inlay_list_0).alpha, 0.001f)
+        builder.buildOne(listSpec(1f), size).reapply(context, view)
+        assertEquals(1f, view.findViewById<android.view.View>(R.id.inlay_list_0).alpha, 0.001f)
+    }
+
+    @Test
+    fun aClockKeepsItsOpacity() {
+        val spec = clockAt(10f).let { s -> s.copy(layers = s.layers.map { (it as ClockLayer).copy(opacity = 0.5f) }) }
+        val view = builder.buildOne(spec, BitmapSize(400, 200)).apply(context, FrameLayout(context))
+        val clock = view.findViewById<ViewGroup>(R.id.inlay_natives).getChildAt(0).let { it.findViewById<android.view.View>(R.id.inlay_clock) ?: it }
+        assertEquals(0.5f, clock.alpha, 0.001f)
+    }
 }

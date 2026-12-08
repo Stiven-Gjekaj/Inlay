@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -179,7 +180,9 @@ fun EditorCanvas(state: EditorState, model: EditorModel, renderer: WidgetRendere
                         text = DateFormat.format(layer.format, now).toString(),
                         style = TextStyle(color = Color(layer.color.argb), fontSize = (layer.size * placement.scale).toSp()),
                         maxLines = 1,
-                        modifier = Modifier.offset { IntOffset(slot.rect.left, slot.rect.top) }.size(slot.rect.width.toDp(), slot.rect.height.toDp())
+                        modifier = Modifier.offset {
+                            IntOffset(slot.rect.left, slot.rect.top)
+                        }.size(slot.rect.width.toDp(), slot.rect.height.toDp()).alpha(layer.opacity)
                     )
                 }
             }
