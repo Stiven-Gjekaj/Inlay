@@ -50,6 +50,19 @@ A binding fails when it does not parse, when it gives `none`, when a number is
 not a real number (for example after a division by zero), or when a color text
 is not `#RRGGBB` or `#AARRGGBB`.
 
+**List rows.** A list layer has a `source`, such as `calendar.events`, and
+row layers. Each row layer reads its item as `item.<key>`, and all other names
+as usual:
+
+```json
+{"type": "text", "text": "{item.time}  {item.title}"}
+```
+
+A source gives a list as `<source>.count` and, for each item,
+`<source>.<index>.<key>`, so `calendar.events.0.title` works in any
+expression too. A list shows at most 20 rows, and it scrolls on the home
+screen. A widget shows its first two lists.
+
 ## Values
 
 - Numbers: `12`, `0.5`
@@ -127,6 +140,57 @@ each 15 minutes.
 Inlay asks for the calendar permission when you place a widget that reads
 `calendar`. It only reads the calendars. The widget updates when a calendar
 changes, and at least each 15 minutes.
+
+For a list layer, `calendar.events` gives the events of the next 7 days, at
+most 20, with the keys `title`, `time`, `day` (such as `'Tue 8'`), `allDay`,
+`minutesUntil`, `begin`, and `end`.
+
+### media
+
+`media.permission` (true when Inlay has notification access),
+`media.active` (true when an app has a media session), `media.playing`,
+`media.title`, `media.artist`, `media.album`, `media.app` (the name of the
+app that plays).
+
+A picture layer with the asset `media:art` shows the album art. A tap area
+with the action `media` and the command `play_pause`, `next`, or `previous`
+controls the app that plays.
+
+Now playing needs notification access. Inlay reads no notification. It needs
+the access only to see the media sessions. Inlay asks for it when you place a
+widget that reads `media`.
+
+### device
+
+`device.storageFree`, `device.storageTotal`, `device.memoryFree`,
+`device.memoryTotal` (gigabytes, one decimal), `device.network` (`'wifi'`,
+`'cellular'`, `'ethernet'`, or `'none'`), `device.ringer` (`'normal'`,
+`'vibrate'`, or `'silent'`), `device.model`.
+
+The ringer and the network update the widget while the app process runs.
+All values update at least each 15 minutes. The Wi-Fi name is not here,
+because Android gives it only with the location permission.
+
+### weather
+
+Weather is off until you turn it on in **Weather** and choose a place. Then
+Inlay asks Open-Meteo for the weather of that place each hour, while a widget
+reads `weather`.
+
+`weather.enabled`, `weather.temp`, `weather.high`, `weather.low`,
+`weather.text` (such as `'Overcast'`), `weather.code` (the WMO code),
+`weather.isDay`, `weather.humidity` (percent), `weather.wind`,
+`weather.place`, `weather.updated` (milliseconds), `weather.stale` (true when
+the weather is older than 3 hours).
+
+The unit of the temperature and the wind is the unit that you choose: Celsius
+and km/h, or Fahrenheit and mph.
+
+### plugin
+
+A plugin app gives `plugin.<namespace>.<field>`, and
+`plugin.<namespace>.available` (true when the plugin is on the phone and
+turned on). [plugins.md](plugins.md) describes plugins.
 
 ## Limits
 
