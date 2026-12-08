@@ -46,6 +46,32 @@ follows the theme where a binding reads it, such as `theme.accent` for a fill
 color, or `theme.headingFont` for the font of a text. The "Theme card" sample
 shows how.
 
+## Lists
+
+Tap **+ List** in the editor. A list shows one row for each item of its
+source, such as `calendar.events`, and scrolls on the home screen. Choose a
+row in the properties. A row reads its item as `item.title`, `item.time`, and
+so on. The "Agenda list" sample shows how.
+
+## Now playing
+
+The "Now playing" sample shows the song, the artist, the album art, and play,
+pause, next, and previous buttons. Give Inlay notification access when it
+asks. Inlay reads no notification.
+
+## Weather
+
+Weather is off until you turn it on. Tap **Weather**, turn it on, search for
+your town, and choose it. Inlay gets the weather each hour from Open-Meteo,
+while a widget reads `weather`. The "Weather card" sample shows how.
+
+## Plugins
+
+A plugin is a separate app that gives values to widgets. Install the plugin,
+tap **Plugins**, and turn it on. Then its fields are in the **Source** list of
+the editor, as `plugin.<name>.<field>`. To make a plugin, read
+[docs/plugins.md](docs/plugins.md).
+
 ## The widget on the home screen does not look like the editor
 
 - Some launchers give a widget a different size than the one that they
@@ -72,7 +98,8 @@ each, the launcher, and the phone.
 
 Inlay asks for a permission only when a widget uses a source that needs it.
 "Now playing" needs notification access. "Calendar" needs calendar access.
-Inlay only reads them.
+Inlay only reads them. Weather needs no permission, but it uses the network
+while you keep it on. [docs/INSTALL.md](docs/INSTALL.md) lists each one.
 
 ## Ask a question or report a fault
 
