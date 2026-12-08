@@ -26,7 +26,11 @@ subprojects {
         }
     }
     // Some modules have no unit tests yet. That is not a fault.
-    tasks.withType<Test>().configureEach { failOnNoDiscoveredTests.set(false) }
+    tasks.withType<Test>().configureEach {
+        failOnNoDiscoveredTests.set(false)
+        // The CI log shows the message and the stack of a failed test, not only its line.
+        testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
+    }
     tasks.withType<JavaCompile>().configureEach {
         sourceCompatibility = "17"
         targetCompatibility = "17"
