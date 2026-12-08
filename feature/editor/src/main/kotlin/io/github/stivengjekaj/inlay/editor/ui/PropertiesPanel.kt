@@ -49,7 +49,8 @@ fun PropertiesPanel(
     state: EditorState,
     model: EditorModel,
     fonts: List<Pair<String, String>> = io.github.stivengjekaj.inlay.render.AssetFontProvider.BUNDLED,
-    onImportFont: (() -> Unit)? = null
+    onImportFont: (() -> Unit)? = null,
+    onEditRow: ((String) -> Unit)? = null
 ) {
     val layer = state.selected?.let { io.github.stivengjekaj.inlay.editor.findLayer(state.spec.layers, it) }
     if (layer == null) {
@@ -227,6 +228,9 @@ fun PropertiesPanel(
                 Text("Row", style = MaterialTheme.typography.labelLarge)
                 ChoiceRow(ListPresets.names, "") { name ->
                     change { (it as ListLayer).copy(row = ListPresets.rows(name, it.frame.width, it.rowHeight)) }
+                }
+                onEditRow?.let { open ->
+                    androidx.compose.material3.OutlinedButton(onClick = { open(layer.id) }) { Text("Edit the row, layer by layer (${layer.row.size})") }
                 }
                 ChoiceRow(listOf(false to "No lines", true to "Lines between rows"), layer.divider != null) { on ->
                     change { (it as ListLayer).copy(divider = if (on) ArgbColor(0x33FFFFFF) else null) }

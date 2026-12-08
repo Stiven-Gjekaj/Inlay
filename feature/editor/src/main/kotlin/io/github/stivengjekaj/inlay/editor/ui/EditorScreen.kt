@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.stivengjekaj.inlay.editor.EditorModel
 import io.github.stivengjekaj.inlay.editor.LayerKind
+import io.github.stivengjekaj.inlay.editor.RowSession
 import io.github.stivengjekaj.inlay.expr.Value
 import io.github.stivengjekaj.inlay.render.WidgetRenderer
 import io.github.stivengjekaj.inlay.spec.WidgetSpec
@@ -68,29 +69,54 @@ fun EditorScreen(
     var tab by remember { mutableIntStateOf(0) }
     var name by remember { mutableStateOf(state.spec.name) }
 
+    // While a person edits the row of a list, the canvas and the panels show the row, and each change goes back into the list.
+    var rowListId by remember { mutableStateOf<String?>(null) }
+    val session = remember(rowListId) { rowListId?.let { RowSession.open(model, it) } }
+    val active = session?.model ?: model
+    val activeState by active.state.collectAsStateWithLifecycle()
+    LaunchedEffect(session) { session?.model?.state?.collect { session.push() } }
+    val activeScope = remember(session, scope) { session?.scope(scope) ?: scope }
+
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text("Back") }
-            OutlinedTextField(
-                value = name,
-                onValueChange = {
-                    name = it
-                    model.rename(it)
-                },
-                singleLine = true,
-                modifier = Modifier.weight(1f)
-            )
-            TextButton(onClick = model::undo, enabled = state.canUndo) { Text("Undo") }
-            TextButton(onClick = model::redo, enabled = state.canRedo) { Text("Redo") }
+            if (session == null) {
+                TextButton(onClick = onBack) { Text("Back") }
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = {
+                        name = it
+                        model.rename(it)
+                    },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f)
+                )
+            } else {
+                TextButton(onClick = {
+                    session.push()
+                    rowListId = null
+                }) { Text("Done") }
+                Text("The row of ${session.listId}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            }
+            TextButton(onClick = active::undo, enabled = activeState.canUndo) { Text("Undo") }
+            TextButton(onClick = active::redo, enabled = activeState.canRedo) { Text("Redo") }
         }
         Box(Modifier.fillMaxWidth().height(260.dp).padding(16.dp), contentAlignment = Alignment.Center) {
-            EditorCanvas(state, model, renderer, scope, Modifier.fillMaxSize())
+            EditorCanvas(activeState, active, renderer, activeScope, Modifier.fillMaxSize())
         }
-        Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            SizePresets.forEach { (label, size) ->
-                val on = state.spec.designWidth == size.first && state.spec.designHeight == size.second
-                FilterChip(selected = on, onClick = { model.setDesignSize(size.first, size.second) }, label = { Text(label) })
+        if (session == null) {
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                SizePresets.forEach { (label, size) ->
+                    val on = state.spec.designWidth == size.first && state.spec.designHeight == size.second
+                    FilterChip(selected = on, onClick = { model.setDesignSize(size.first, size.second) }, label = { Text(label) })
+                }
             }
+        } else {
+            Text(
+                "One row of the list. A row reads its item as item.title, item.time, and so on. The preview shows the first item.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
         }
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(
@@ -101,19 +127,30 @@ fun EditorScreen(
                 LayerKind.TAP to "+ Tap area",
                 LayerKind.LIST to "+ List"
             )
-                .forEach { (kind, label) -> OutlinedButton(onClick = { model.add(kind) }) { Text(label) } }
-            onAddPicture?.let { pick -> OutlinedButton(onClick = pick) { Text("+ Picture") } }
+                .filter { (kind, _) -> session == null || kind in RowSession.KINDS }
+                .forEach { (kind, label) -> OutlinedButton(onClick = { active.add(kind) }) { Text(label) } }
+            if (session == null) onAddPicture?.let { pick -> OutlinedButton(onClick = pick) { Text("+ Picture") } }
         }
         TabRow(selectedTabIndex = tab) {
             Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Properties") })
             Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Layers") })
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)) {
-            if (tab == 0) PropertiesPanel(state, model, fonts(), onImportFont) else LayersPanel(state, model)
+            if (tab == 0) {
+                PropertiesPanel(activeState, active, fonts(), onImportFont, onEditRow = if (session == null) ({ rowListId = it }) else null)
+            } else {
+                LayersPanel(activeState, active)
+            }
         }
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { onSave(state.spec) }, modifier = Modifier.weight(1f)) { Text("Save") }
-            Button(onClick = { onPlace(state.spec) }, modifier = Modifier.weight(1f)) { Text("Place on home screen") }
+            OutlinedButton(onClick = {
+                session?.push()
+                onSave(model.state.value.spec)
+            }, modifier = Modifier.weight(1f)) { Text("Save") }
+            Button(onClick = {
+                session?.push()
+                onPlace(model.state.value.spec)
+            }, modifier = Modifier.weight(1f)) { Text("Place on home screen") }
         }
         Text(
             "Widgets update when a value that they read changes.",
