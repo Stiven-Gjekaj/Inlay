@@ -34,6 +34,7 @@ import io.github.stivengjekaj.inlay.editor.LayerFactory
 import io.github.stivengjekaj.inlay.editor.LocalExtraReferences
 import io.github.stivengjekaj.inlay.editor.Reference
 import io.github.stivengjekaj.inlay.editor.ui.EditorScreen
+import io.github.stivengjekaj.inlay.gallery.AboutSection
 import io.github.stivengjekaj.inlay.gallery.GalleryActions
 import io.github.stivengjekaj.inlay.gallery.GalleryScreen
 import io.github.stivengjekaj.inlay.gallery.PinResultReceiver
@@ -275,6 +276,7 @@ class MainActivity : ComponentActivity() {
                             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                                 ShareSettingsSection()
                                 Updates.SettingsSection()
+                                AboutSection()
                             }
                         }
                     )
