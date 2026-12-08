@@ -52,7 +52,7 @@ fun WidgetPreview(source: WidgetSpec, renderer: WidgetRenderer, scope: (String) 
             Image(bitmap = bitmap, contentDescription = spec.name)
             val now = remember { System.currentTimeMillis() }
             nativeSlots(spec, placement).forEach { slot ->
-                (slot.layer as? ListLayer)?.let { ListPreview(slot, it, scope, renderer) }
+                (slot.layer as? ListLayer)?.let { ListPreview(slot, it, placement, scope, renderer) }
                 val layer = slot.layer as? ClockLayer ?: return@forEach
                 with(density) {
                     Text(

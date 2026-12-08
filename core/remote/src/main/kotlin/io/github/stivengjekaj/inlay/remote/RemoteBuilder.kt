@@ -6,11 +6,13 @@ import android.util.SizeF
 import android.util.TypedValue
 import android.view.Gravity
 import android.widget.RemoteViews
+import io.github.stivengjekaj.inlay.expr.Value
 import io.github.stivengjekaj.inlay.render.Placement
 import io.github.stivengjekaj.inlay.render.WidgetRenderer
 import io.github.stivengjekaj.inlay.render.placementFor
 import io.github.stivengjekaj.inlay.spec.ClockLayer
 import io.github.stivengjekaj.inlay.spec.ListLayer
+import io.github.stivengjekaj.inlay.spec.ListRows
 import io.github.stivengjekaj.inlay.spec.TapAction
 import io.github.stivengjekaj.inlay.spec.TapLayer
 import io.github.stivengjekaj.inlay.spec.TextAlign
@@ -28,24 +30,24 @@ class RemoteBuilder(
 ) {
     /**
      * One RemoteViews for each size that fits in the bitmap budget. [sizesDp] are the sizes that the launcher
-     * reports. [rows] are the bound rows of each list layer, by layer id (see ListRows.all).
+     * reports. [spec] is bound already. The rows of its lists read [scope].
      */
-    fun build(spec: WidgetSpec, sizesDp: List<SizeF>, rows: Map<String, List<WidgetSpec>> = emptyMap()): RemoteViews {
+    fun build(spec: WidgetSpec, sizesDp: List<SizeF>, scope: (String) -> Value = { Value.None }): RemoteViews {
         val metrics = context.resources.displayMetrics
         val density = metrics.density
         val byPx = sizesDp.ifEmpty { listOf(SizeF(DEFAULT_WIDTH_DP, DEFAULT_HEIGHT_DP)) }
             .associateBy { BitmapSize((it.width * density).roundToInt(), (it.height * density).roundToInt()) }
         val limit = BitmapBudget.limitBytes(metrics.widthPixels, metrics.heightPixels)
-        val kept = BitmapBudget.fit(byPx.keys.toList(), limit) { rowBytes(spec, it, rows) }
-        if (kept.size == 1) return buildOne(spec, kept.single(), rows)
+        val kept = BitmapBudget.fit(byPx.keys.toList(), limit) { rowBytes(spec, it, scope) }
+        if (kept.size == 1) return buildOne(spec, kept.single(), scope)
         val views = kept.associate { size ->
             val dp = byPx[size] ?: SizeF(size.widthPx / density, size.heightPx / density)
-            dp to buildOne(spec, size, rows)
+            dp to buildOne(spec, size, scope)
         }
         return RemoteViews(views)
     }
 
-    fun buildOne(spec: WidgetSpec, size: BitmapSize, rows: Map<String, List<WidgetSpec>> = emptyMap()): RemoteViews {
+    fun buildOne(spec: WidgetSpec, size: BitmapSize, scope: (String) -> Value = { Value.None }): RemoteViews {
         val root = RemoteViews(context.packageName, R.layout.inlay_widget_root)
         root.setImageViewBitmap(R.id.inlay_canvas, renderer.render(spec, size.widthPx, size.heightPx))
         val placement = placementFor(spec, size.widthPx, size.heightPx)
@@ -54,7 +56,7 @@ class RemoteBuilder(
             val id = LIST_IDS[i]
             place(root, id, slot)
             root.setViewVisibility(id, android.view.View.VISIBLE)
-            root.setRemoteAdapter(id, listItems(slot, slot.layer as ListLayer, placement, rows[slot.layer.id].orEmpty()))
+            root.setRemoteAdapter(id, listItems(slot, slot.layer as ListLayer, placement, scope))
         }
         root.removeAllViews(R.id.inlay_natives)
         slots.filter { it.layer !is ListLayer }.forEach { slot -> root.addView(R.id.inlay_natives, nativeView(slot, placement)) }
@@ -70,18 +72,15 @@ class RemoteBuilder(
     }
 
     /** The bytes of the row bitmaps of all lists at [size]. */
-    private fun rowBytes(spec: WidgetSpec, size: BitmapSize, rows: Map<String, List<WidgetSpec>>): Long {
-        if (rows.isEmpty()) return 0L
+    private fun rowBytes(spec: WidgetSpec, size: BitmapSize, scope: (String) -> Value): Long {
+        if (spec.layers.none { it is ListLayer }) return 0L
         val placement = placementFor(spec, size.widthPx, size.heightPx)
         return nativeSlots(spec, placement).filter { it.layer is ListLayer }.take(LIST_IDS.size).sumOf { slot ->
             val list = slot.layer as? ListLayer ?: return@sumOf 0L
-            val n = rows[list.id]?.size ?: 0
-            n.toLong() * rowSize(slot, list, placement).bytes
+            val n = ListRows.count(list, scope)
+            n.toLong() * listRowSize(slot, list, placement).bytes
         }
     }
-
-    private fun rowSize(slot: NativeSlot, list: ListLayer, placement: Placement) =
-        BitmapSize(slot.rect.width.coerceAtLeast(1), (list.rowHeight * slot.rect.width / list.frame.width.coerceAtLeast(1f)).roundToInt().coerceAtLeast(1))
 
     private fun nativeView(slot: NativeSlot, placement: Placement): RemoteViews {
         val (layout, id) = when (slot.layer) {
@@ -107,8 +106,9 @@ class RemoteBuilder(
         return view
     }
 
-    private fun listItems(slot: NativeSlot, list: ListLayer, placement: Placement, rows: List<WidgetSpec>): RemoteViews.RemoteCollectionItems {
-        val size = rowSize(slot, list, placement)
+    private fun listItems(slot: NativeSlot, list: ListLayer, placement: Placement, scope: (String) -> Value): RemoteViews.RemoteCollectionItems {
+        val size = listRowSize(slot, list, placement)
+        val rows = ListRows.rows(list, scope, listRowWidthUnits(slot, placement))
         val items = RemoteViews.RemoteCollectionItems.Builder().setViewTypeCount(1)
         rows.forEachIndexed { i, row ->
             val view = RemoteViews(context.packageName, R.layout.inlay_list_row)

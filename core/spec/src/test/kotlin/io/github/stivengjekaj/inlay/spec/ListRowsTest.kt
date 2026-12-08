@@ -46,7 +46,7 @@ class ListRowsTest {
 
     @Test
     fun noCountGivesNoRows() {
-        assertEquals(0, ListRows.rows(list) { Value.None }.size)
+        assertEquals(0, ListRows.rows(list, { Value.None }).size)
         assertEquals(0, ListRows.rows(list, events(-3)).size)
     }
 
@@ -57,5 +57,12 @@ class ListRowsTest {
         val line = rows[0].layers.last() as RectLayer
         assertEquals(Frame(0f, 29f, 200f, 1f), line.frame)
         assertEquals(Fill.Solid(gray), line.fill)
+    }
+
+    @Test
+    fun rowsTakeTheGivenWidth() {
+        val rows = ListRows.rows(list.copy(divider = gray), events(2), widthUnits = 300f)
+        assertEquals(300f, rows[0].designWidth)
+        assertEquals(300f, (rows[0].layers.last() as RectLayer).frame.width)
     }
 }

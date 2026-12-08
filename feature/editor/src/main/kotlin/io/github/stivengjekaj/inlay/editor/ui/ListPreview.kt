@@ -13,19 +13,22 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import io.github.stivengjekaj.inlay.expr.Value
 import io.github.stivengjekaj.inlay.remote.NativeSlot
+import io.github.stivengjekaj.inlay.remote.listRowSize
+import io.github.stivengjekaj.inlay.remote.listRowWidthUnits
+import io.github.stivengjekaj.inlay.render.Placement
 import io.github.stivengjekaj.inlay.render.WidgetRenderer
 import io.github.stivengjekaj.inlay.spec.ListLayer
 import io.github.stivengjekaj.inlay.spec.ListRows
-import kotlin.math.roundToInt
 
 /** The rows of a native list in a preview: the same row bitmaps as on the home screen, without the scroll. */
 @Composable
-fun ListPreview(slot: NativeSlot, list: ListLayer, scope: (String) -> Value, renderer: WidgetRenderer) {
-    val w = slot.rect.width.coerceAtLeast(1)
-    val rowPx = (list.rowHeight * w / list.frame.width.coerceAtLeast(1f)).roundToInt().coerceAtLeast(1)
+fun ListPreview(slot: NativeSlot, list: ListLayer, placement: Placement, scope: (String) -> Value, renderer: WidgetRenderer) {
+    val size = listRowSize(slot, list, placement)
+    val w = size.widthPx
+    val rowPx = size.heightPx
     val visible = (slot.rect.height + rowPx - 1) / rowPx
     val bitmaps = remember(list, scope, w, rowPx) {
-        ListRows.rows(list, scope).take(visible).map { renderer.render(it, w, rowPx).asImageBitmap() }
+        ListRows.rows(list, scope, listRowWidthUnits(slot, placement)).take(visible).map { renderer.render(it, w, rowPx).asImageBitmap() }
     }
     with(LocalDensity.current) {
         Column(Modifier.offset { IntOffset(slot.rect.left, slot.rect.top) }.size(w.toDp(), slot.rect.height.toDp()).clipToBounds()) {

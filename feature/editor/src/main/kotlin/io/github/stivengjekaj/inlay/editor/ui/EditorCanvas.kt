@@ -172,7 +172,7 @@ fun EditorCanvas(state: EditorState, model: EditorModel, renderer: WidgetRendere
             Image(bitmap = bitmap, contentDescription = spec.name, modifier = Modifier.fillMaxSize())
             val now = remember(scope) { System.currentTimeMillis() }
             nativeSlots(bound, placement).forEach { slot ->
-                (slot.layer as? ListLayer)?.let { ListPreview(slot, it, scope, renderer) }
+                (slot.layer as? ListLayer)?.let { ListPreview(slot, it, placement, scope, renderer) }
                 val layer = slot.layer as? ClockLayer ?: return@forEach
                 with(density) {
                     Text(
