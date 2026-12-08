@@ -3,6 +3,7 @@ package io.github.stivengjekaj.inlay.share
 import io.github.stivengjekaj.inlay.spec.GroupLayer
 import io.github.stivengjekaj.inlay.spec.ImageLayer
 import io.github.stivengjekaj.inlay.spec.Layer
+import io.github.stivengjekaj.inlay.spec.ListLayer
 import io.github.stivengjekaj.inlay.spec.SpecException
 import io.github.stivengjekaj.inlay.spec.SpecJson
 import io.github.stivengjekaj.inlay.spec.TextLayer
@@ -70,6 +71,7 @@ object ShareText {
 
     private fun usesAssets(layers: List<Layer>): Boolean = layers.any {
         (it is ImageLayer && it.asset != ImageLayer.MEDIA_ART) || (it is TextLayer && it.font.startsWith("user:")) ||
-            (it is GroupLayer && usesAssets(it.children))
+            (it is GroupLayer && usesAssets(it.children)) ||
+            (it is ListLayer && usesAssets(it.row))
     }
 }

@@ -8,6 +8,7 @@ import io.github.stivengjekaj.inlay.spec.Binder
 import io.github.stivengjekaj.inlay.spec.GroupLayer
 import io.github.stivengjekaj.inlay.spec.ImageLayer
 import io.github.stivengjekaj.inlay.spec.Layer
+import io.github.stivengjekaj.inlay.spec.ListLayer
 import io.github.stivengjekaj.inlay.spec.TextLayer
 import io.github.stivengjekaj.inlay.spec.WidgetSpec
 import java.io.ByteArrayOutputStream
@@ -26,6 +27,7 @@ class Exporter(private val media: MediaStore, private val renderer: WidgetRender
                     is ImageLayer -> media.imageFile(l.asset).takeIf { it.isFile }?.let { images[l.asset] = it.readBytes() }
                     is TextLayer -> media.fontFile(l.font)?.takeIf { it.isFile }?.let { fonts[l.font] = it.readBytes() }
                     is GroupLayer -> walk(l.children)
+                    is ListLayer -> walk(l.row)
                     else -> Unit
                 }
             }

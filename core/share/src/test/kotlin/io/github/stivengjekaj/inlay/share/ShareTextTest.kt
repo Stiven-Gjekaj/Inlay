@@ -66,6 +66,12 @@ class ShareTextTest {
         )
 
     @Test
+    fun aUserFontInAListRowHasNoText() {
+        val row = TextLayer("t", Frame(0f, 0f, 1f, 1f), text = "a", size = 1f, color = ArgbColor(0), font = "user:0123456789abcdef.ttf")
+        assertNull(ShareText.encode(spec(io.github.stivengjekaj.inlay.spec.ListLayer("l", Frame(0f, 0f, 1f, 1f), source = "s", row = listOf(row)))))
+    }
+
+    @Test
     fun textInsideAMessage() = assertEquals(plain, ShareText.decode("Look at this: ${ShareText.encode(plain)} nice, right?"))
 
     @Test

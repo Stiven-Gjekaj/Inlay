@@ -81,6 +81,33 @@ class ShareFlowTest {
         assertEquals(listOf(imported), otherStore.all())
     }
 
+    private fun listWidget(font: String) = WidgetSpec(
+        id = "rows",
+        name = "Rows",
+        designWidth = 100f,
+        designHeight = 100f,
+        layers = listOf(
+            io.github.stivengjekaj.inlay.spec.ListLayer(
+                "l",
+                Frame(0f, 0f, 100f, 100f),
+                source = "calendar.events",
+                row = listOf(TextLayer("t", Frame(0f, 0f, 100f, 20f), text = "{item.title}", size = 12f, color = ArgbColor(-1), font = font))
+            )
+        )
+    )
+
+    @Test
+    fun aFontInAListRowGoesWithTheWidget() {
+        val font = fontName()
+        val pkg = Exporter(media, renderer).pack(listWidget(font), "", "CC BY-NC 4.0")
+        assertEquals(setOf(font), pkg.fonts.keys)
+        val other = MediaStore(context.contentResolver, Files.createTempDirectory("phone3").toFile())
+        val otherStore = WidgetStore(File(other.imagesDir.parentFile, "widgets"), context.getSharedPreferences("phone3", Context.MODE_PRIVATE))
+        val imported = Importer(other, otherStore).import(pkg)
+        val row = (imported.layers[0] as io.github.stivengjekaj.inlay.spec.ListLayer).row[0] as TextLayer
+        assertTrue(other.fontFile(row.font)!!.isFile)
+    }
+
     @Test
     fun importKeepsTheOriginal() {
         val original = widget(pictureId(), "inter")

@@ -5,6 +5,7 @@ import io.github.stivengjekaj.inlay.spec.Binder
 import io.github.stivengjekaj.inlay.spec.GroupLayer
 import io.github.stivengjekaj.inlay.spec.ImageLayer
 import io.github.stivengjekaj.inlay.spec.Layer
+import io.github.stivengjekaj.inlay.spec.ListLayer
 import io.github.stivengjekaj.inlay.spec.TextLayer
 import io.github.stivengjekaj.inlay.spec.WidgetSpec
 import io.github.stivengjekaj.inlay.spec.namespaces
@@ -35,6 +36,7 @@ class Importer(private val media: MediaStore, private val store: WidgetStore) {
                 is ImageLayer -> l.copy(asset = images[l.asset] ?: l.asset)
                 is TextLayer -> l.copy(font = fonts[l.font] ?: l.font)
                 is GroupLayer -> l.copy(children = map(l.children))
+                is ListLayer -> l.copy(row = map(l.row))
                 else -> l
             }
         }
