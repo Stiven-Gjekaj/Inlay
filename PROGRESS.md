@@ -186,3 +186,48 @@ Measured on the emulator `inlay_api36`:
   and the accents took the wallpaper colors.
 
 Status: done. Release 0.5.0 waits for the push and the tag of the owner.
+
+## M6: Plugins and sources
+
+Plan: [docs/superpowers/plans/2026-12-08-m6-plugins-and-sources.md](docs/superpowers/plans/2026-12-08-m6-plugins-and-sources.md).
+
+Decisions:
+
+- D28. A plugin is a service with the action
+  `io.github.stivengjekaj.inlay.action.DATA_SOURCE`. The service requires the
+  permission `io.github.stivengjekaj.inlay.permission.BIND_DATA_SOURCE`,
+  which Inlay declares with the signature level, so only Inlay can bind it.
+- D29. A plugin value is text of at most 500 characters, a finite number, or
+  true or false, for at most 32 declared fields. The host drops all else.
+- D30. Inlay binds a plugin only when the person turned it on and a widget
+  reads it. One plugin causes at most one update each 30 seconds. The cache
+  of values lives in memory only.
+- D31. A source gives a list as flat names: `<source>.count` and
+  `<source>.<index>.<key>`. A list layer reads its item as `item.<key>`.
+- D32. The root layout holds two `ListView`s. Android refuses a collection
+  adapter on a view that `addView` adds, so a widget shows its first two
+  lists.
+- D33. Clocks and tap areas go into one container that each update empties
+  first. A launcher can reapply an update to the old views, and `addView`
+  then kept the old native views. This fault existed since M1.
+- D34. The device source has no Wi-Fi name, and the weather place comes from
+  a search, because both would need the location permission.
+- D35. Weather asks Open-Meteo each hour, and only while weather is on, a
+  place is set, and a widget reads weather.
+
+Measured on the emulator `inlay_api36`:
+
+- New unit tests: 6 in `:plugin-sdk`, 12 for the plugin host, 2 in
+  `PluginStoreTest`, 4 in `MoonTest`, 5 in `ListRowsTest`, 3 in
+  `MediaSourceTest`, 2 in `TapIntentsTest`, 4 in `DeviceSourceTest`, 2 in
+  `RemoteBuilderTest`, 9 for weather, 3 in `WeatherStoreTest`. 0 failures.
+- `NowPlayingDeviceTest` (instrumented, 2 tests): a media session inside
+  Inlay reached `media.title`, and a play or pause tap paused it.
+- The moon plugin showed on the Plugins screen. After the switch, a widget
+  showed "New moon, 2% lit, day 28.1" from `plugin.moon.*`.
+- The agenda list showed 9 calendar events with lines between rows, and
+  scrolled on the home screen.
+- A ringer change showed on the device card within 5 seconds.
+- The weather screen found Berlin, and the weather card showed the forecast.
+
+Status: done. Release 0.6.0 waits for the push and the tag of the owner.
