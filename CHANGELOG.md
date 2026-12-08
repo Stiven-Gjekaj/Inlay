@@ -13,6 +13,23 @@ Each big milestone of the build plan ends with a release. A tag such as
 `v0.1.0` builds the signed APKs and attaches them to a release on GitHub.
 [docs/releasing.md](docs/releasing.md) has the steps.
 
+## 0.6.0 (2026-12-08)
+
+Plugins and sources.
+
+- Plugins: a separate app can give values to widgets. Turn each plugin on in
+  **Plugins**. [docs/plugins.md](docs/plugins.md) describes the protocol.
+- The plugin SDK (GPL-3.0) and a sample plugin that gives the moon phase.
+- List layers: a native list that scrolls, with rows that you design. The
+  calendar gives `calendar.events` for a list.
+- Now playing: title, artist, album, album art, and play, pause, next, and
+  previous taps. It needs notification access.
+- The device source: storage, memory, network, ringer, and model.
+- Weather from Open-Meteo, off by default. Choose a place in **Weather**.
+- New samples: "Agenda list", "Weather card", and "Now playing".
+- Fix: a widget that changed its spec kept its old clocks and tap areas on
+  some launchers.
+
 ## 0.5.0 (2026-12-08)
 
 Share and theme.
