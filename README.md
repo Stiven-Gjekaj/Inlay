@@ -57,7 +57,7 @@ These are the goals of the design. The changelog tells which ones work now.
 **Live data**
 - Built-in sources: time, battery, calendar, now playing, device, and optional
   weather
-- Plugin apps that add new sources
+- Plugin apps that add new sources. See [docs/plugins.md](docs/plugins.md)
 - A small expression language, for example "red when the battery is under
   20 percent". See [docs/expressions.md](docs/expressions.md)
 
