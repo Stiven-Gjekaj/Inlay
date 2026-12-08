@@ -1,0 +1,27 @@
+Inlay lets you design home screen widgets with control of each pixel.
+
+You draw a widget from layers: rectangles, ellipses, free paths, text in any font, pictures, groups, and masks. Each layer can have a gradient, a stroke, a shadow, a blur, a backdrop blur, a blend mode, and a color filter.
+
+You connect any property to live data with a small expression language. For example, a bar can be red when the battery is under 20 percent.
+
+<b>Built-in data</b>
+* Time and date
+* Battery
+* Calendar, as the next events or as a list that scrolls
+* Now playing, with album art and play, pause, next, and previous taps
+* Device: storage, memory, network, and ringer
+* Weather from Open-Meteo, off by default
+
+<b>Plugins</b>
+A plugin is a separate app that gives new values to your widgets. You turn each plugin on in Inlay. The plugin SDK and a sample plugin are in the repository.
+
+<b>Hybrid renderer</b>
+Inlay draws the widget into one bitmap at the exact size of the widget. Native clocks tick with no wake up, native lists scroll, and tap areas sit exactly on the drawing. The editor and the home screen use the same renderer, so they agree.
+
+<b>Share</b>
+A widget is one file with its fonts and pictures, or a short text. An import shows a preview and the data that the widget reads. Shared widgets are CC BY-NC 4.0 unless you choose another licence.
+
+<b>Privacy</b>
+No account, no analytics, and no Google Play Services. Inlay uses the network only for weather, when you turn it on. It asks for the calendar or for notification access only when you place a widget that needs it.
+
+The code is GPL-3.0.

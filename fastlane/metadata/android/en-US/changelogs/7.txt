@@ -1,0 +1,7 @@
+Inlay 1.0.0.
+* Typing in a field is one undo step.
+* A tap selects a moved layer where it shows.
+* The gallery reads data in the background.
+* Widgets follow a wallpaper change soon.
+* An About section.
+* Plugins, lists, now playing, device, and weather came in 0.6.0.
