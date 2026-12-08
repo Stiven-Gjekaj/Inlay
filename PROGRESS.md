@@ -231,3 +231,37 @@ Measured on the emulator `inlay_api36`:
 - The weather screen found Berlin, and the weather card showed the forecast.
 
 Status: done. Release 0.6.0 waits for the push and the tag of the owner.
+
+## M7: Release
+
+Plan: [docs/superpowers/plans/2026-12-08-m7-release.md](docs/superpowers/plans/2026-12-08-m7-release.md).
+
+Decisions:
+
+- D36. Changes in one field of the editor, one after the other, are one undo
+  step. A selection, an undo, a redo, or another field ends the run.
+- D37. The editor hit test uses the bound spec, the same spec that the canvas
+  shows.
+- D38. The plugin list lives 60 seconds in memory. A package change clears it.
+- D39. The wallpaper colors update the widgets through a listener while the
+  app process runs. Android has no broadcast for it.
+- D40. F-Droid reads the texts and the pictures from `fastlane/metadata`. The
+  Gradle property `inlay.unsigned` builds the unsigned APK that F-Droid signs.
+  `docs/fdroid/` has a draft recipe for the fdroiddata repository.
+
+Measured on the emulator `inlay_api36`:
+
+- Unit tests: 20 in `EditorModelTest`, 9 in `GeometryTest`, 2 in `MemoTest`,
+  10 in `UpdatePlanTest`. 0 failures. `./gradlew ktlintCheck check
+  assembleDebug` passes.
+- The gallery opened with live values after the background read.
+- The About section shows the version, the licences, and the privacy line.
+- `assembleFdroidRelease -Pinlay.unsigned` gave
+  `app-fdroid-universal-release-unsigned.apk`. `apksigner` says that it is not
+  signed. It has no `REQUEST_INSTALL_PACKAGES`.
+- The F-Droid texts: title 5, short description 71 of 80, full description
+  1598 of 4000, changelog 268 of 500 characters.
+- Not measured: the wallpaper listener. The emulator has no command to change
+  the wallpaper.
+
+Status: done. Release 1.0.0 waits for the push and the tag of the owner.
