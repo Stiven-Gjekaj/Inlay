@@ -35,6 +35,25 @@ Each release on GitHub has four APK files:
 If the phone shows "App not installed" for the arm64 file, use the universal
 file.
 
+## Check the APK
+
+The release key of the GitHub build signs each APK. This is the SHA-256
+fingerprint of its certificate:
+
+```text
+31:58:18:7B:12:AF:CC:65:E9:E4:07:66:6C:03:11:9A:3F:41:61:B2:6B:C3:09:0D:EC:6F:4C:4B:D6:62:78:B5
+```
+
+To check an APK on a computer with the Android SDK, run this command:
+
+```bash
+apksigner verify --print-certs app-arm64-v8a-release.apk
+```
+
+The line `certificate SHA-256 digest` must show the same value, without the
+colons. If the value is different, do not install the APK. Android also
+refuses an update with a different key.
+
 ## Install for the first time
 
 1. Send the APK to the phone. Use a cable, a cloud drive, or a message to
