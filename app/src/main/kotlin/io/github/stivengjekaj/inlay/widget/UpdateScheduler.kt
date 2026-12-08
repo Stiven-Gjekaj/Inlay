@@ -15,6 +15,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import io.github.stivengjekaj.inlay.nowplaying.NowPlaying
 import io.github.stivengjekaj.inlay.plugins.Plugins
+import io.github.stivengjekaj.inlay.weather.WeatherSchedule
 import java.util.concurrent.TimeUnit
 
 /** Turns an [UpdatePlan] into one alarm, two kinds of work, one receiver, and the plugin connections. Each part that no widget needs stops. */
@@ -60,5 +61,6 @@ object UpdateScheduler {
         Plugins.sync(app, plan.plugins)
         NowPlaying.wanted = plan.media
         DeviceWatch.apply(app, plan.device)
+        WeatherSchedule.apply(app, plan.weather)
     }
 }

@@ -4,6 +4,9 @@
     <!-- Only a widget that shows the calendar asks for this permission. Inlay only reads the calendars. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
 
+    <!-- Only for weather, which is off by default. The github flavor also uses it for the update check. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- A plugin service requires this permission. Only apps with the signature of Inlay hold it. -->
     <permission
         android:name="io.github.stivengjekaj.inlay.permission.BIND_DATA_SOURCE"

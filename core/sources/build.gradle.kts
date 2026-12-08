@@ -20,6 +20,7 @@ dependencies {
     api(project(":core:expr"))
     api(project(":plugin-sdk"))
     implementation(libs.androidx.core.ktx)
+    implementation(libs.kotlinx.serialization.json)
     testImplementation(libs.junit4)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)

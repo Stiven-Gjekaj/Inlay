@@ -76,4 +76,10 @@ class UpdatePlanTest {
         assertEquals(true, plan.media)
         assertEquals(false, planFor(listOf(spec(TextLayer("t", frame, text = "{battery.level}", size = 10f, color = ink)))).device)
     }
+
+    @Test
+    fun weatherFlag() {
+        assertEquals(true, planFor(listOf(spec(TextLayer("t", frame, text = "{weather.temp}", size = 10f, color = ink)))).weather)
+        assertEquals(false, planFor(listOf(spec(TextLayer("t", frame, text = "{time.hour}", size = 10f, color = ink)))).weather)
+    }
 }

@@ -62,6 +62,9 @@ import io.github.stivengjekaj.inlay.spec.namespaces
 import io.github.stivengjekaj.inlay.theme.ThemeScreen
 import io.github.stivengjekaj.inlay.theme.ThemeStore
 import io.github.stivengjekaj.inlay.ui.InlayTheme
+import io.github.stivengjekaj.inlay.weather.WeatherSchedule
+import io.github.stivengjekaj.inlay.weather.WeatherScreen
+import io.github.stivengjekaj.inlay.weather.WeatherStore
 import io.github.stivengjekaj.inlay.widget.InlayWidgetProvider
 import io.github.stivengjekaj.inlay.widget.Sources
 import io.github.stivengjekaj.inlay.widget.WidgetStore
@@ -79,6 +82,9 @@ class MainActivity : ComponentActivity() {
 
     /** True while the plugins screen shows. */
     private var pluginsOpen by mutableStateOf(false)
+
+    /** True while the weather screen shows. */
+    private var weatherOpen by mutableStateOf(false)
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -157,7 +163,20 @@ class MainActivity : ComponentActivity() {
                 val background = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
                 val model = editing
                 val shared = importing
-                if (pluginsOpen) {
+                if (weatherOpen) {
+                    BackHandler { weatherOpen = false }
+                    Surface(background, color = MaterialTheme.colorScheme.background) {
+                        WeatherScreen(
+                            store = remember { WeatherStore.of(this@MainActivity) },
+                            onChanged = {
+                                val app = applicationContext
+                                WeatherSchedule.now(app)
+                                lifecycleScope.launch(Dispatchers.Default) { WidgetUpdater.updateAll(app) }
+                            },
+                            onBack = { weatherOpen = false }
+                        )
+                    }
+                } else if (pluginsOpen) {
                     BackHandler { pluginsOpen = false }
                     Surface(background, color = MaterialTheme.colorScheme.background) {
                         PluginsScreen(
@@ -241,6 +260,7 @@ class MainActivity : ComponentActivity() {
                             onImportFile = { pickPackage.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) },
                             onTheme = { theming = true },
                             onPlugins = { pluginsOpen = true },
+                            onWeather = { weatherOpen = true },
                             onPaste = {
                                 val clip = getSystemService(android.content.ClipboardManager::class.java).primaryClip
                                 val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this@MainActivity)?.toString()

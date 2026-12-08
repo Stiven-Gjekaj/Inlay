@@ -2,6 +2,7 @@ package io.github.stivengjekaj.inlay.gallery
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -45,7 +46,8 @@ class GalleryActions(
     val onImportFile: () -> Unit = {},
     val onPaste: () -> Unit = {},
     val onTheme: () -> Unit = {},
-    val onPlugins: () -> Unit = {}
+    val onPlugins: () -> Unit = {},
+    val onWeather: () -> Unit = {}
 )
 
 /** The widgets of the person, then the samples. */
@@ -94,11 +96,12 @@ fun GalleryScreen(
                     )
                     Button(onClick = actions.onNew) { Text("New widget") }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     TextButton(onClick = actions.onImportFile) { Text("Import a file") }
                     TextButton(onClick = actions.onPaste) { Text("Paste a text") }
                     TextButton(onClick = actions.onTheme) { Text("Theme") }
                     TextButton(onClick = actions.onPlugins) { Text("Plugins") }
+                    TextButton(onClick = actions.onWeather) { Text("Weather") }
                 }
             }
         }

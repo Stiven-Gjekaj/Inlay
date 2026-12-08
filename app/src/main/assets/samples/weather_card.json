@@ -1,0 +1,21 @@
+{
+  "id": "weather_card",
+  "name": "Weather card",
+  "designWidth": 250,
+  "designHeight": 110,
+  "layers": [
+    {"type": "rect", "id": "card", "frame": {"x": 0, "y": 0, "width": 250, "height": 110}, "cornerRadius": 24, "resize": "stretch",
+     "fill": {"type": "solid", "color": "#FF3A5BA0"},
+     "bindings": {"fill.color": "if(weather.isDay, '#FF3A5BA0', '#FF1E2333')"}},
+    {"type": "text", "id": "temp", "frame": {"x": 18, "y": 18, "width": 120, "height": 52}, "text": "--", "size": 42, "color": "#FFEEEAE0", "font": "fraunces",
+     "bindings": {"text": "round(weather.temp) + '°'"}},
+    {"type": "text", "id": "text", "frame": {"x": 18, "y": 74, "width": 150, "height": 20}, "text": "Turn weather on in Inlay", "size": 13, "color": "#FFEEEAE0",
+     "bindings": {"text": "weather.text"}},
+    {"type": "text", "id": "place", "frame": {"x": 130, "y": 22, "width": 102, "height": 18}, "text": "{weather.place}", "size": 12, "color": "#FFF4B23E", "align": "end"},
+    {"type": "text", "id": "range", "frame": {"x": 130, "y": 46, "width": 102, "height": 18}, "text": "{round(weather.high)}° / {round(weather.low)}°", "size": 12, "color": "#FF9A9CA3", "align": "end",
+     "bindings": {"visible": "weather.enabled"}},
+    {"type": "text", "id": "stale", "frame": {"x": 150, "y": 76, "width": 82, "height": 16}, "text": "old data", "size": 10, "color": "#FF9A9CA3", "align": "end",
+     "bindings": {"visible": "weather.stale"}},
+    {"type": "tap", "id": "open", "frame": {"x": 0, "y": 0, "width": 250, "height": 110}, "action": {"type": "open_inlay"}}
+  ]
+}
