@@ -4,22 +4,12 @@
     <!-- Only a widget that shows the calendar asks for this permission. Inlay only reads the calendars. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
 
-    <!-- The device source reads the type of the network. -->
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-
     <!-- A plugin service requires this permission. Only apps with the signature of Inlay hold it. -->
     <permission
         android:name="io.github.stivengjekaj.inlay.permission.BIND_DATA_SOURCE"
         android:label="@string/plugin_permission_label"
         android:protectionLevel="signature" />
     <uses-permission android:name="io.github.stivengjekaj.inlay.permission.BIND_DATA_SOURCE" />
-
-    <!-- Inlay finds plugin apps by their service action. -->
-    <queries>
-        <intent>
-            <action android:name="io.github.stivengjekaj.inlay.action.DATA_SOURCE" />
-        </intent>
-    </queries>
 
     <application
         android:allowBackup="true"

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- The device source reads the type of the network. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- The plugin registry finds plugin apps by their service action. -->
+    <queries>
+        <intent>
+            <action android:name="io.github.stivengjekaj.inlay.action.DATA_SOURCE" />
+        </intent>
+    </queries>
+
+</manifest>
