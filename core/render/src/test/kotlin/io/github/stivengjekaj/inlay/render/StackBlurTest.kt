@@ -37,16 +37,34 @@ class StackBlurTest {
     }
 
     @Test
-    fun blurIsClampedAndFast() {
-        val w = 1080
-        val h = 500
-        val a = IntArray(w * h) { i -> if ((i / 7) % 2 == 0) 0xFFF4B23E.toInt() else 0xFF15171C.toInt() }
+    fun blurIsClamped() {
+        val (w, h) = 1080 to 500
+        val a = stripes(w, h)
         val b = a.copyOf()
-        val start = System.nanoTime()
         StackBlur.blur(a, w, h, 500)
-        val ms = (System.nanoTime() - start) / 1_000_000
         StackBlur.blur(b, w, h, StackBlur.MAX_RADIUS)
         assertArrayEquals(b, a)
-        assertTrue("took $ms ms", ms < 200)
+    }
+
+    // The time does not grow with the radius. A blur that reads each pixel of the radius takes about 100 times longer at the
+    // large radius. The test compares two times on the same machine, so a slow machine does not make it fail.
+    @Test
+    fun aLargeRadiusTakesNoLongerThanASmallOne() {
+        val (w, h) = 1080 to 500
+        repeat(3) {
+            StackBlur.blur(stripes(w, h), w, h, 2)
+            StackBlur.blur(stripes(w, h), w, h, StackBlur.MAX_RADIUS)
+        }
+        val small = fastest(5) { StackBlur.blur(stripes(w, h), w, h, 2) }
+        val large = fastest(5) { StackBlur.blur(stripes(w, h), w, h, StackBlur.MAX_RADIUS) }
+        assertTrue("small $small ns, large $large ns", large < small * 8)
+    }
+
+    private fun stripes(w: Int, h: Int) = IntArray(w * h) { i -> if ((i / 7) % 2 == 0) 0xFFF4B23E.toInt() else 0xFF15171C.toInt() }
+
+    private fun fastest(runs: Int, block: () -> Unit): Long = (1..runs).minOf {
+        val start = System.nanoTime()
+        block()
+        System.nanoTime() - start
     }
 }
