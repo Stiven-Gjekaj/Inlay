@@ -1,7 +1,9 @@
 Inlay 1.0.0.
 * Typing in a field is one undo step.
-* A tap selects a moved layer where it shows.
+* Edit the row of a list layer by layer.
+* A tap and the drag handles find a moved layer where it shows.
+* Lists and clocks keep their opacity.
+* Album art widgets can go as a text.
 * The gallery reads data in the background.
 * Widgets follow a wallpaper change soon.
 * An About section.
-* Plugins, lists, now playing, device, and weather came in 0.6.0.
