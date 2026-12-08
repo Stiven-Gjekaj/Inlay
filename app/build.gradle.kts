@@ -42,7 +42,12 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            // -Pinlay.unsigned builds an unsigned APK, as F-Droid needs. F-Droid signs it with its own key.
+            signingConfig = if (providers.gradleProperty("inlay.unsigned").isPresent) {
+                null
+            } else {
+                signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            }
         }
     }
 
