@@ -66,4 +66,13 @@ class GeometryTest {
         assertTrue(lines.y.containsAll(listOf(0f, 50f, 100f, 20f, 40f, 60f)))
         assertTrue(5f !in lines.x)
     }
+
+    @Test
+    fun tapSelectsTheBoundFrame() {
+        val moved = RectLayer("m", Frame(0f, 0f, 20f, 20f), bindings = mapOf("x" to "60"))
+        val s = spec(moved)
+        val scope: (String) -> io.github.stivengjekaj.inlay.expr.Value = { io.github.stivengjekaj.inlay.expr.Value.None }
+        assertEquals("m", hitTestBound(s, scope, identity, 70f, 10f))
+        assertNull(hitTestBound(s, scope, identity, 10f, 10f))
+    }
 }

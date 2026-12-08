@@ -1,6 +1,8 @@
 package io.github.stivengjekaj.inlay.editor
 
+import io.github.stivengjekaj.inlay.expr.Value
 import io.github.stivengjekaj.inlay.render.Placement
+import io.github.stivengjekaj.inlay.spec.Binder
 import io.github.stivengjekaj.inlay.spec.Frame
 import io.github.stivengjekaj.inlay.spec.WidgetSpec
 import kotlin.math.abs
@@ -57,6 +59,10 @@ fun hitTest(spec: WidgetSpec, placement: Placement, xPx: Float, yPx: Float): Str
     val p = placement.toDesign(xPx, yPx)
     return spec.layers.lastOrNull { it.visible && placement.layout(it).contains(p.x, p.y) }?.id
 }
+
+/** [hitTest] on the bound spec: a layer whose bindings move it is hit where the renderer draws it. */
+fun hitTestBound(spec: WidgetSpec, scope: (String) -> Value, placement: Placement, xPx: Float, yPx: Float): String? =
+    hitTest(Binder.bind(spec, scope), placement, xPx, yPx)
 
 /** The handle of [frame] at the pixel point: a corner within [radiusPx], else MOVE inside the frame, else null. */
 fun handleAt(frame: Frame, placement: Placement, xPx: Float, yPx: Float, radiusPx: Float): Handle? {

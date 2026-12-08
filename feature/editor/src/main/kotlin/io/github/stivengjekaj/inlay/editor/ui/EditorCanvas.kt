@@ -30,7 +30,7 @@ import io.github.stivengjekaj.inlay.editor.EditorModel
 import io.github.stivengjekaj.inlay.editor.EditorState
 import io.github.stivengjekaj.inlay.editor.Handle
 import io.github.stivengjekaj.inlay.editor.handleAt
-import io.github.stivengjekaj.inlay.editor.hitTest
+import io.github.stivengjekaj.inlay.editor.hitTestBound
 import io.github.stivengjekaj.inlay.editor.snap
 import io.github.stivengjekaj.inlay.editor.snapLines
 import io.github.stivengjekaj.inlay.expr.Value
@@ -77,7 +77,7 @@ fun EditorCanvas(state: EditorState, model: EditorModel, renderer: WidgetRendere
             Modifier
                 .size(with(density) { wPx.toDp() }, with(density) { hPx.toDp() })
                 .pointerInput(placement) {
-                    detectTapGestures { p -> model.select(hitTest(current.spec, placement, p.x, p.y)) }
+                    detectTapGestures { p -> model.select(hitTestBound(current.spec, scope, placement, p.x, p.y)) }
                 }
                 .pointerInput(placement) {
                     var id: String? = null
@@ -91,7 +91,7 @@ fun EditorCanvas(state: EditorState, model: EditorModel, renderer: WidgetRendere
                             val s = current.spec
                             val selected = s.layers.firstOrNull { it.id == current.selected }
                             val onSelected = selected?.let { handleAt(placement.layout(it), placement, p.x, p.y, HANDLE_RADIUS_PX) }
-                            val layer = if (onSelected != null) selected else s.layers.firstOrNull { it.id == hitTest(s, placement, p.x, p.y) }
+                            val layer = if (onSelected != null) selected else s.layers.firstOrNull { it.id == hitTestBound(s, scope, placement, p.x, p.y) }
                             id = layer?.id
                             handle = onSelected ?: if (layer != null) Handle.MOVE else null
                             if (layer != null) {
