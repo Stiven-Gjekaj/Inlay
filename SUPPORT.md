@@ -50,8 +50,10 @@ shows how.
 
 Tap **+ List** in the editor. A list shows one row for each item of its
 source, such as `calendar.events`, and scrolls on the home screen. Choose a
-row in the properties. A row reads its item as `item.title`, `item.time`, and
-so on. The "Agenda list" sample shows how.
+ready row in the properties, or tap **Edit the row** to change the row layer by
+layer. The row editor shows the first item of the list. Tap **Done** to go back
+to the widget. A row holds rectangles, ellipses, and text. A row reads its item
+as `item.title`, `item.time`, and so on. The "Agenda list" sample shows how.
 
 ## Now playing
 
