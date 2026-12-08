@@ -38,19 +38,33 @@ object Golden {
             fail("$name: size ${actual.width}x${actual.height}, expected ${expected.width}x${expected.height}")
         }
         var differ = 0
+        var largest = 0
+        var left = expected.width
+        var top = expected.height
+        var right = -1
+        var bottom = -1
         for (y in 0 until expected.height) {
             for (x in 0 until expected.width) {
-                if (!close(expected.getPixel(x, y), actual.getPixel(x, y))) differ++
+                val d = delta(expected.getPixel(x, y), actual.getPixel(x, y))
+                if (d > CHANNEL_TOLERANCE) {
+                    differ++
+                    largest = maxOf(largest, d)
+                    left = minOf(left, x)
+                    top = minOf(top, y)
+                    right = maxOf(right, x)
+                    bottom = maxOf(bottom, y)
+                }
             }
         }
         val part = differ.toDouble() / (expected.width * expected.height)
-        if (part > PIXEL_TOLERANCE) fail("$name: $differ pixels differ (${"%.2f".format(part * 100)} percent)")
+        if (part > PIXEL_TOLERANCE) {
+            fail(
+                "$name: $differ pixels differ (${"%.2f".format(part * 100)} percent), " +
+                    "largest channel difference $largest, in the box ($left, $top) to ($right, $bottom)"
+            )
+        }
     }
 
-    private fun close(a: Int, b: Int): Boolean {
-        for (shift in intArrayOf(0, 8, 16, 24)) {
-            if (abs((a ushr shift and 0xFF) - (b ushr shift and 0xFF)) > CHANNEL_TOLERANCE) return false
-        }
-        return true
-    }
+    /** The largest difference of one channel between two pixels. */
+    private fun delta(a: Int, b: Int): Int = intArrayOf(0, 8, 16, 24).maxOf { abs((a ushr it and 0xFF) - (b ushr it and 0xFF)) }
 }
