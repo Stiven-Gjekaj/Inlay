@@ -39,13 +39,13 @@ There is no account, no analytics, and no Google Play Services.
 
 ## Status
 
-Inlay is in early development. The design is in
+Inlay 1.0.0 has all the features of the design in
 [docs/superpowers/specs/2026-12-07-inlay-design.md](docs/superpowers/specs/2026-12-07-inlay-design.md).
-Each big milestone ends with a release. See [CHANGELOG.md](CHANGELOG.md).
+See [CHANGELOG.md](CHANGELOG.md) for each release, and
+[docs/INSTALL.md](docs/INSTALL.md) to install it.
 
 ## Features
 
-These are the goals of the design. The changelog tells which ones work now.
 
 **Draw**
 - Rectangles, ellipses, free paths from SVG data, text, pictures, groups, and
