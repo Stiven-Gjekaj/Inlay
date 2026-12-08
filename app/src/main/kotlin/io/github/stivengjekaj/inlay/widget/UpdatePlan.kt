@@ -52,4 +52,4 @@ private fun WidgetSpec.readsMediaArt(): Boolean {
 }
 
 /** The image asset of the album art. NowPlaying.ART_ASSET has the same value. */
-const val MEDIA_ART = "media:art"
+const val MEDIA_ART = io.github.stivengjekaj.inlay.spec.ImageLayer.MEDIA_ART

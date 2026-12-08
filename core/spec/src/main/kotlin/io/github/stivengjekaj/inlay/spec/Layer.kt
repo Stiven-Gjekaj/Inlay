@@ -151,7 +151,7 @@ enum class Fit {
     FILL
 }
 
-/** A picture from the app storage. [asset] is the id that the import gave. */
+/** A picture from the app storage. [asset] is the id that the import gave, or [MEDIA_ART] for the album art of now playing. */
 @Serializable
 @SerialName("image")
 data class ImageLayer(
@@ -169,7 +169,12 @@ data class ImageLayer(
     val filter: Filter? = null,
     val blur: Float = 0f,
     val backdropBlur: Float = 0f
-) : Layer
+) : Layer {
+    companion object {
+        /** The asset of the album art of now playing. No file holds it, so a widget with only this picture can go as a text. */
+        const val MEDIA_ART = "media:art"
+    }
+}
 
 /** The frames of the children are relative to the frame of the group. */
 @Serializable

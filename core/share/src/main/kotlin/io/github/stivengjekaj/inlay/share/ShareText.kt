@@ -17,7 +17,8 @@ import java.util.zip.ZipException
 
 /**
  * A widget as a short text that a person can paste into a message: "inlay1:" and the deflated spec JSON in
- * base64url. Only a widget with no pictures and no imported fonts has a share text.
+ * base64url. Only a widget with no pictures and no imported fonts has a share text. The album art of now playing is not a
+ * picture file, so it does not count.
  */
 object ShareText {
     const val PREFIX = "inlay1:"
@@ -68,6 +69,7 @@ object ShareText {
     }
 
     private fun usesAssets(layers: List<Layer>): Boolean = layers.any {
-        it is ImageLayer || (it is TextLayer && it.font.startsWith("user:")) || (it is GroupLayer && usesAssets(it.children))
+        (it is ImageLayer && it.asset != ImageLayer.MEDIA_ART) || (it is TextLayer && it.font.startsWith("user:")) ||
+            (it is GroupLayer && usesAssets(it.children))
     }
 }

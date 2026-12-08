@@ -191,8 +191,8 @@ fun PropertiesPanel(
             }
 
             is ImageLayer -> {
-                ChoiceRow(listOf(false to "My picture", true to "Album art of now playing"), layer.asset == "media:art") { art ->
-                    if (art) change { (it as ImageLayer).copy(asset = "media:art") }
+                ChoiceRow(listOf(false to "My picture", true to "Album art of now playing"), layer.asset == ImageLayer.MEDIA_ART) { art ->
+                    if (art) change { (it as ImageLayer).copy(asset = ImageLayer.MEDIA_ART) }
                 }
                 Text("Fit", style = MaterialTheme.typography.labelLarge)
                 ChoiceRow(listOf(Fit.COVER to "Cover", Fit.CONTAIN to "Contain", Fit.FILL to "Fill"), layer.fit) { fit ->

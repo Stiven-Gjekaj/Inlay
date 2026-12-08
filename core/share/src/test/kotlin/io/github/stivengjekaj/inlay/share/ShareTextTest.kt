@@ -46,6 +46,20 @@ class ShareTextTest {
     fun specWithPictureHasNoText() = assertNull(ShareText.encode(spec(ImageLayer("i", Frame(0f, 0f, 1f, 1f), asset = "0123456789abcdef"))))
 
     @Test
+    fun albumArtHasAText() {
+        val art = spec(ImageLayer("i", Frame(0f, 0f, 1f, 1f), asset = "media:art"))
+        assertEquals(art, ShareText.decode(ShareText.encode(art)!!))
+    }
+
+    @Test
+    fun albumArtWithAPictureHasNoText() =
+        assertNull(
+            ShareText.encode(
+                spec(ImageLayer("a", Frame(0f, 0f, 1f, 1f), asset = "media:art"), ImageLayer("i", Frame(0f, 0f, 1f, 1f), asset = "0123456789abcdef"))
+            )
+        )
+
+    @Test
     fun specWithUserFontHasNoText() =
         assertNull(
             ShareText.encode(spec(TextLayer("t", Frame(0f, 0f, 1f, 1f), text = "a", size = 1f, color = ArgbColor(0), font = "user:0123456789abcdef.ttf")))
