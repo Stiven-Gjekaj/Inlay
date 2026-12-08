@@ -68,4 +68,12 @@ class UpdatePlanTest {
         assertEquals(true, plan.periodic)
         assertEquals(emptySet<String>(), planFor(listOf(spec(TextLayer("t", frame, text = "{battery.level}", size = 10f, color = ink)))).plugins)
     }
+
+    @Test
+    fun deviceAndMediaFlags() {
+        val plan = planFor(listOf(spec(TextLayer("t", frame, text = "{device.ringer} {media.title}", size = 10f, color = ink))))
+        assertEquals(true, plan.device)
+        assertEquals(true, plan.media)
+        assertEquals(false, planFor(listOf(spec(TextLayer("t", frame, text = "{battery.level}", size = 10f, color = ink)))).device)
+    }
 }

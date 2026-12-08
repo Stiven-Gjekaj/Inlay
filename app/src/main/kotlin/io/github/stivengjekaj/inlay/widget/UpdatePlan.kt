@@ -15,7 +15,8 @@ data class UpdatePlan(
     val calendar: Boolean,
     val periodic: Boolean,
     val plugins: Set<String> = emptySet(),
-    val media: Boolean = false
+    val media: Boolean = false,
+    val device: Boolean = false
 )
 
 fun planFor(specs: List<WidgetSpec>): UpdatePlan {
@@ -28,7 +29,8 @@ fun planFor(specs: List<WidgetSpec>): UpdatePlan {
         calendar = "calendar" in ns,
         periodic = references.isNotEmpty(),
         plugins = plugins,
-        media = "media" in ns || specs.any { it.readsMediaArt() }
+        media = "media" in ns || specs.any { it.readsMediaArt() },
+        device = "device" in ns
     )
 }
 

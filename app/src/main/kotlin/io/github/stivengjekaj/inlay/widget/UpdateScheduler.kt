@@ -59,5 +59,6 @@ object UpdateScheduler {
 
         Plugins.sync(app, plan.plugins)
         NowPlaying.wanted = plan.media
+        DeviceWatch.apply(app, plan.device)
     }
 }

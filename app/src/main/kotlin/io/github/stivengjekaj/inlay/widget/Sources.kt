@@ -6,6 +6,7 @@ import io.github.stivengjekaj.inlay.plugins.Plugins
 import io.github.stivengjekaj.inlay.sources.BatterySource
 import io.github.stivengjekaj.inlay.sources.CalendarSource
 import io.github.stivengjekaj.inlay.sources.DataSource
+import io.github.stivengjekaj.inlay.sources.DeviceSource
 import io.github.stivengjekaj.inlay.sources.Snapshot
 import io.github.stivengjekaj.inlay.sources.ThemeSource
 import io.github.stivengjekaj.inlay.sources.TimeSource
@@ -23,6 +24,7 @@ object Sources {
         if (calendar) list += CalendarSource.of(app)
         list += Plugins.source(app)
         list += NowPlaying.source(app)
+        list += DeviceSource.of(app)
         return Snapshot(list)
     }
 }
