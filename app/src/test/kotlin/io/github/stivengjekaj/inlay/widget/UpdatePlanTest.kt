@@ -82,4 +82,10 @@ class UpdatePlanTest {
         assertEquals(true, planFor(listOf(spec(TextLayer("t", frame, text = "{weather.temp}", size = 10f, color = ink)))).weather)
         assertEquals(false, planFor(listOf(spec(TextLayer("t", frame, text = "{time.hour}", size = 10f, color = ink)))).weather)
     }
+
+    @Test
+    fun themeFlag() {
+        assertEquals(true, planFor(listOf(spec(RectLayer("r", frame, bindings = mapOf("fill.color" to "theme.accent"))))).theme)
+        assertEquals(false, planFor(listOf(spec(TextLayer("t", frame, text = "{time.hour}", size = 10f, color = ink)))).theme)
+    }
 }

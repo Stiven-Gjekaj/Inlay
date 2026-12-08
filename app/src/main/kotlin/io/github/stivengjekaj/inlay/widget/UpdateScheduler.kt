@@ -62,5 +62,6 @@ object UpdateScheduler {
         NowPlaying.wanted = plan.media
         DeviceWatch.apply(app, plan.device)
         WeatherSchedule.apply(app, plan.weather)
+        ThemeWatch.apply(app, plan.theme)
     }
 }

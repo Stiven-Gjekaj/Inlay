@@ -76,3 +76,46 @@ object DeviceWatch {
 
     private const val KEY = "device"
 }
+
+/**
+ * The wallpaper colors, while a widget reads theme and the app process runs. Android has no broadcast for a
+ * wallpaper change, so a process that is gone sees the change at the 15 minute fallback.
+ */
+object ThemeWatch {
+    private var registered: Context? = null
+    private val limiter = io.github.stivengjekaj.inlay.sources.plugin.RateLimiter(2_000)
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+
+    private val listener = android.app.WallpaperManager.OnColorsChangedListener { _, which ->
+        if (which and android.app.WallpaperManager.FLAG_SYSTEM != 0) registered?.let(::changed)
+    }
+
+    @Synchronized
+    fun apply(context: Context, on: Boolean) {
+        val app = context.applicationContext
+        val wallpaper = app.getSystemService(android.app.WallpaperManager::class.java) ?: return
+        if (on && registered == null) {
+            registered = app
+            runCatching { wallpaper.addOnColorsChangedListener(listener, main) }
+        } else if (!on && registered != null) {
+            runCatching { wallpaper.removeOnColorsChangedListener(listener) }
+            registered = null
+        }
+    }
+
+    private fun changed(context: Context) {
+        val run = { Thread { runCatching { WidgetUpdater.updateAll(context) } }.start() }
+        when (val d = limiter.offer(KEY)) {
+            io.github.stivengjekaj.inlay.sources.plugin.RateLimiter.Decision.Now -> run()
+
+            is io.github.stivengjekaj.inlay.sources.plugin.RateLimiter.Decision.Later -> main.postDelayed({
+                limiter.done(KEY)
+                run()
+            }, (d.atMillis - System.currentTimeMillis()).coerceAtLeast(0))
+
+            io.github.stivengjekaj.inlay.sources.plugin.RateLimiter.Decision.AlreadyWaiting -> Unit
+        }
+    }
+
+    private const val KEY = "theme"
+}
