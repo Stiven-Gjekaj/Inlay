@@ -32,11 +32,26 @@ object Plugins {
     private val worker = Executors.newSingleThreadExecutor()
     private val connections = HashMap<String, Connection>()
 
+    @Volatile
+    private var found: io.github.stivengjekaj.inlay.sources.Memo<List<PluginInfo>>? = null
+
+    /** The plugins on the device. The list lives 60 seconds, so that a minute tick does not ask the package manager. */
+    fun installed(context: Context): List<PluginInfo> {
+        val app = context.applicationContext
+        val memo = found ?: io.github.stivengjekaj.inlay.sources.Memo(60_000) { PluginRegistry(app).find() }.also { found = it }
+        return memo.get()
+    }
+
+    /** A package changed: the next read asks the package manager again. */
+    fun packagesChanged() {
+        found?.clear()
+    }
+
     /** The namespaces of the plugins that are on the device and turned on. */
     fun available(context: Context): Set<String> {
         val on = PluginStore.of(context).enabled()
         if (on.isEmpty()) return emptySet()
-        return PluginRegistry(context).find().map { it.metadata.namespace }.filter { it in on }.toSet()
+        return installed(context).map { it.metadata.namespace }.filter { it in on }.toSet()
     }
 
     fun source(context: Context) = PluginSource({ available(context) }, cache)
@@ -46,8 +61,8 @@ object Plugins {
     fun sync(context: Context, wanted: Set<String>) {
         val app = context.applicationContext
         val on = PluginStore.of(app).enabled()
-        val found = if ((wanted intersect on).isEmpty()) emptyList() else PluginRegistry(app).find()
-        val target = found.filter { it.metadata.namespace in wanted && it.metadata.namespace in on }.associateBy { it.metadata.namespace }
+        val list = if ((wanted intersect on).isEmpty()) emptyList() else installed(app)
+        val target = list.filter { it.metadata.namespace in wanted && it.metadata.namespace in on }.associateBy { it.metadata.namespace }
         (connections.keys - target.keys).toList().forEach { ns -> connections.remove(ns)?.close(app) }
         target.forEach { (ns, info) ->
             val existing = connections[ns]

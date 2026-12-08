@@ -24,3 +24,10 @@ class PluginWakeReceiver : BroadcastReceiver() {
         val limiter = RateLimiter()
     }
 }
+
+/** A package was added, replaced, or removed. A plugin may have come or gone, so the plugin list is read again. */
+class PackageChangeReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        Plugins.packagesChanged()
+    }
+}

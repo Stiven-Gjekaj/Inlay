@@ -92,6 +92,18 @@
             android:name=".nowplaying.MediaCommandReceiver"
             android:exported="false" />
 
+        <!-- Android sends package broadcasts with a data scheme to a manifest receiver. It only clears a cache. -->
+        <receiver
+            android:name=".plugins.PackageChangeReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.PACKAGE_ADDED" />
+                <action android:name="android.intent.action.PACKAGE_REMOVED" />
+                <action android:name="android.intent.action.PACKAGE_REPLACED" />
+                <data android:scheme="package" />
+            </intent-filter>
+        </receiver>
+
         <receiver
             android:name=".gallery.PinResultReceiver"
             android:exported="false" />

@@ -23,6 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -30,7 +31,9 @@ import androidx.compose.ui.unit.dp
 import io.github.stivengjekaj.inlay.expr.Value
 import io.github.stivengjekaj.inlay.render.WidgetRenderer
 import io.github.stivengjekaj.inlay.spec.WidgetSpec
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 /** What the gallery can do with a widget. */
 class GalleryActions(
@@ -70,7 +73,10 @@ fun GalleryScreen(
             minute = System.currentTimeMillis() / 60_000
         }
     }
-    val scope = remember(minute) { readValues() }
+    // The read queries the calendar, so it runs off the main thread. The previews show no values until it is done.
+    val scope by produceState<(String) -> Value>(initialValue = { Value.None }, minute) {
+        value = withContext(Dispatchers.IO) { readValues() }
+    }
     var deleting by remember { mutableStateOf<WidgetSpec?>(null) }
     var sharing by remember { mutableStateOf<WidgetSpec?>(null) }
 
