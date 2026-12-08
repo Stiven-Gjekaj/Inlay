@@ -127,9 +127,9 @@ class EditorModel(initial: WidgetSpec) {
 
     fun setMask(groupId: String, on: Boolean) = update(groupId) { if (it is GroupLayer) it.copy(mask = on) else it }
 
-    /** The frame keeps a minimum size of 1 by 1. */
-    fun setFrame(id: String, frame: Frame) =
-        update(id) { it.withFrame(frame.copy(width = frame.width.coerceAtLeast(1f), height = frame.height.coerceAtLeast(1f))) }
+    /** The frame keeps a minimum size of 1 by 1. Changes with the same [mergeKey] are one undo step, as in [update]. */
+    fun setFrame(id: String, frame: Frame, mergeKey: String? = null) =
+        update(id, mergeKey) { it.withFrame(frame.copy(width = frame.width.coerceAtLeast(1f), height = frame.height.coerceAtLeast(1f))) }
 
     fun setDesignSize(width: Float, height: Float) =
         commit(spec.copy(designWidth = width.coerceAtLeast(1f), designHeight = height.coerceAtLeast(1f)))
