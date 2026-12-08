@@ -13,6 +13,20 @@ Each big milestone of the build plan ends with a release. A tag such as
 `v0.1.0` builds the signed APKs and attaches them to a release on GitHub.
 [docs/releasing.md](docs/releasing.md) has the steps.
 
+## 1.0.0 (2026-12-08)
+
+The first stable release.
+
+- Typing in a field of the editor is one undo step, not one step for each
+  key.
+- A tap in the editor selects a layer where it shows, also when a binding
+  moves it.
+- The gallery reads the data of its previews in the background.
+- Widgets follow a change of the wallpaper colors in a few seconds while Inlay
+  runs.
+- An About section with the version, the licences, and the privacy facts.
+- F-Droid metadata, and an install guide for the F-Droid and GitHub builds.
+
 ## 0.6.0 (2026-12-08)
 
 Plugins and sources.
