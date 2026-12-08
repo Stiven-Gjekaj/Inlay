@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.IntOffset
 import io.github.stivengjekaj.inlay.editor.EditorModel
 import io.github.stivengjekaj.inlay.editor.EditorState
 import io.github.stivengjekaj.inlay.editor.Handle
-import io.github.stivengjekaj.inlay.editor.handleAt
+import io.github.stivengjekaj.inlay.editor.handleAtBound
 import io.github.stivengjekaj.inlay.editor.hitTestBound
 import io.github.stivengjekaj.inlay.editor.snap
 import io.github.stivengjekaj.inlay.editor.snapLines
@@ -90,7 +90,7 @@ fun EditorCanvas(state: EditorState, model: EditorModel, renderer: WidgetRendere
                         onDragStart = { p ->
                             val s = current.spec
                             val selected = s.layers.firstOrNull { it.id == current.selected }
-                            val onSelected = selected?.let { handleAt(placement.layout(it), placement, p.x, p.y, HANDLE_RADIUS_PX) }
+                            val onSelected = handleAtBound(s, scope, current.selected, placement, p.x, p.y, HANDLE_RADIUS_PX)
                             val layer = if (onSelected != null) selected else s.layers.firstOrNull { it.id == hitTestBound(s, scope, placement, p.x, p.y) }
                             id = layer?.id
                             handle = onSelected ?: if (layer != null) Handle.MOVE else null

@@ -75,4 +75,16 @@ class GeometryTest {
         assertEquals("m", hitTestBound(s, scope, identity, 70f, 10f))
         assertNull(hitTestBound(s, scope, identity, 10f, 10f))
     }
+
+    @Test
+    fun handlesSitOnTheBoundFrame() {
+        val moved = RectLayer("m", Frame(0f, 0f, 20f, 20f), bindings = mapOf("x" to "60"))
+        val s = spec(moved)
+        val scope: (String) -> io.github.stivengjekaj.inlay.expr.Value = { io.github.stivengjekaj.inlay.expr.Value.None }
+        assertEquals(Handle.TOP_LEFT, handleAtBound(s, scope, "m", identity, 60f, 0f, 5f))
+        assertEquals(Handle.BOTTOM_RIGHT, handleAtBound(s, scope, "m", identity, 80f, 20f, 5f))
+        assertEquals(Handle.MOVE, handleAtBound(s, scope, "m", identity, 70f, 10f, 5f))
+        assertNull(handleAtBound(s, scope, "m", identity, 10f, 10f, 5f))
+        assertNull(handleAtBound(s, scope, null, identity, 70f, 10f, 5f))
+    }
 }

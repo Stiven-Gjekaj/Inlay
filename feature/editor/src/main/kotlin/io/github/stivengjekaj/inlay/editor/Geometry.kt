@@ -73,6 +73,13 @@ fun handleAt(frame: Frame, placement: Placement, xPx: Float, yPx: Float, radiusP
     return if (frame.contains(p.x, p.y)) Handle.MOVE else null
 }
 
+/** The handle of the selected layer at the pixel point, or null. The handles sit where the renderer draws the layer, after its bindings. */
+fun handleAtBound(spec: WidgetSpec, scope: (String) -> Value, selected: String?, placement: Placement, xPx: Float, yPx: Float, radiusPx: Float): Handle? {
+    if (spec.layers.none { it.id == selected }) return null
+    val layer = Binder.bind(spec, scope).layers.firstOrNull { it.id == selected } ?: return null
+    return handleAt(placement.layout(layer), placement, xPx, yPx, radiusPx)
+}
+
 /** The nearest candidate within [threshold], else the value rounded to the 1 unit grid. */
 fun snap(value: Float, candidates: List<Float>, threshold: Float): Float =
     candidates.filter { abs(it - value) <= threshold }.minByOrNull { abs(it - value) } ?: value.roundToInt().toFloat()
