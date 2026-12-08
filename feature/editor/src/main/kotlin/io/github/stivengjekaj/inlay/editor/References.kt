@@ -45,6 +45,40 @@ object References {
         Reference("theme.bodyFont", "Theme: body font", "'inter'"),
         Reference("theme.wallpaper.primary", "Wallpaper: main color", "'#FF3A5BA0'"),
         Reference("theme.wallpaper.secondary", "Wallpaper: second color", "'#FF6FC3B2'"),
-        Reference("theme.wallpaper.tertiary", "Wallpaper: third color", "'#FFE5484D'")
+        Reference("theme.wallpaper.tertiary", "Wallpaper: third color", "'#FFE5484D'"),
+        Reference("calendar.events.count", "Events in a list, at most 20", "8"),
+        Reference("calendar.events.0.title", "First event of the list: title", "'Standup'"),
+        Reference("media.permission", "Inlay has notification access", "true"),
+        Reference("media.active", "Something plays or is paused", "true"),
+        Reference("media.playing", "Something plays now", "true"),
+        Reference("media.title", "Now playing: title", "'Blue in Green'"),
+        Reference("media.artist", "Now playing: artist", "'Miles Davis'"),
+        Reference("media.album", "Now playing: album", "'Kind of Blue'"),
+        Reference("media.app", "Now playing: app", "'Music'"),
+        Reference("device.storageFree", "Free storage, GB", "21.4"),
+        Reference("device.storageTotal", "Total storage, GB", "128"),
+        Reference("device.memoryFree", "Free memory, GB", "2.1"),
+        Reference("device.memoryTotal", "Total memory, GB", "8"),
+        Reference("device.network", "Network: wifi, cellular, ethernet, or none", "'wifi'"),
+        Reference("device.ringer", "Ringer: normal, vibrate, or silent", "'normal'"),
+        Reference("device.model", "Phone model", "'Pixel 9'"),
+        Reference("weather.enabled", "Weather is on", "true"),
+        Reference("weather.temp", "Temperature now", "11.4"),
+        Reference("weather.high", "Highest temperature today", "14"),
+        Reference("weather.low", "Lowest temperature today", "6"),
+        Reference("weather.text", "Weather as a text", "'Overcast'"),
+        Reference("weather.code", "Weather code (WMO)", "3"),
+        Reference("weather.isDay", "Day at the place", "true"),
+        Reference("weather.humidity", "Humidity, percent", "71"),
+        Reference("weather.wind", "Wind speed", "8.6"),
+        Reference("weather.place", "Weather place", "'Berlin'"),
+        Reference("weather.updated", "Weather time in milliseconds", "1796680000000"),
+        Reference("weather.stale", "Weather is older than 3 hours", "false")
     )
 }
+
+/**
+ * Names that only the device knows, such as the fields of the plugins that the person turned on. The app gives
+ * them. The picker shows them after [References.all].
+ */
+val LocalExtraReferences = androidx.compose.runtime.staticCompositionLocalOf { emptyList<Reference>() }

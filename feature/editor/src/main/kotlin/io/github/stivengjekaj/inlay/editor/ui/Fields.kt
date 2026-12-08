@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import io.github.stivengjekaj.inlay.editor.LocalExtraReferences
 import io.github.stivengjekaj.inlay.editor.References
 import io.github.stivengjekaj.inlay.expr.Expr
 import io.github.stivengjekaj.inlay.expr.ExprException
@@ -150,7 +151,7 @@ private fun BindingField(label: String, expression: String, onExpression: (Strin
         Box {
             TextButton(onClick = { picker = true }) { Text("Source") }
             DropdownMenu(expanded = picker, onDismissRequest = { picker = false }) {
-                References.all.forEach { ref ->
+                (References.all + LocalExtraReferences.current).forEach { ref ->
                     DropdownMenuItem(
                         text = { Text("${ref.label}  (${ref.name})") },
                         onClick = {

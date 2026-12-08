@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +31,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import io.github.stivengjekaj.inlay.editor.EditorModel
 import io.github.stivengjekaj.inlay.editor.LayerFactory
+import io.github.stivengjekaj.inlay.editor.LocalExtraReferences
+import io.github.stivengjekaj.inlay.editor.Reference
 import io.github.stivengjekaj.inlay.editor.ui.EditorScreen
 import io.github.stivengjekaj.inlay.gallery.GalleryActions
 import io.github.stivengjekaj.inlay.gallery.GalleryScreen
@@ -282,29 +285,47 @@ class MainActivity : ComponentActivity() {
                     }
                     BackHandler(onBack = close)
                     current = model
+                    val pluginRefs = remember(model) { pluginReferences() }
                     Surface(background, color = MaterialTheme.colorScheme.background) {
-                        EditorScreen(
-                            model = model,
-                            renderer = renderer,
-                            readValues = readValues,
-                            onSave = { spec ->
-                                save(spec)
-                                mine = store.all()
-                                Toast.makeText(this@MainActivity, "Saved", Toast.LENGTH_SHORT).show()
-                            },
-                            onPlace = { spec ->
-                                save(spec)
-                                place(spec)
-                            },
-                            onBack = close,
-                            onAddPicture = { pickPicture.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                            fonts = { AssetFontProvider.BUNDLED + MediaStore.of(this@MainActivity).fonts() },
-                            onImportFont = {
-                                pickFont.launch(arrayOf("font/*", "application/x-font-ttf", "application/x-font-otf", "application/octet-stream"))
-                            }
-                        )
+                        CompositionLocalProvider(LocalExtraReferences provides pluginRefs) {
+                            EditorScreen(
+                                model = model,
+                                renderer = renderer,
+                                readValues = readValues,
+                                onSave = { spec ->
+                                    save(spec)
+                                    mine = store.all()
+                                    Toast.makeText(this@MainActivity, "Saved", Toast.LENGTH_SHORT).show()
+                                },
+                                onPlace = { spec ->
+                                    save(spec)
+                                    place(spec)
+                                },
+                                onBack = close,
+                                onAddPicture = { pickPicture.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                                fonts = { AssetFontProvider.BUNDLED + MediaStore.of(this@MainActivity).fonts() },
+                                onImportFont = {
+                                    pickFont.launch(arrayOf("font/*", "application/x-font-ttf", "application/x-font-otf", "application/octet-stream"))
+                                }
+                            )
+                        }
                     }
                 }
+            }
+        }
+    }
+
+    /** The fields of the plugins that the person turned on, for the source picker of the editor. */
+    private fun pluginReferences(): List<Reference> {
+        val on = PluginStore.of(this).enabled()
+        return PluginRegistry(this).find().filter { it.metadata.namespace in on }.flatMap { p ->
+            p.metadata.fields.map { f ->
+                val example = when (f.type) {
+                    io.github.stivengjekaj.inlay.plugin.FieldType.TEXT -> "'text'"
+                    io.github.stivengjekaj.inlay.plugin.FieldType.NUMBER -> "1"
+                    io.github.stivengjekaj.inlay.plugin.FieldType.BOOLEAN -> "true"
+                }
+                Reference("plugin.${p.metadata.namespace}.${f.name}", "${p.metadata.label}: ${f.label}", example)
             }
         }
     }
