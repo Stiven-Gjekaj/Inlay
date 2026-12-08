@@ -264,4 +264,26 @@ Measured on the emulator `inlay_api36`:
 - Not measured: the wallpaper listener. The emulator has no command to change
   the wallpaper.
 
+Fixes before the release, from the deferred list of M6 and M7:
+
+- D41. The row of a list opens in its own editor model. Each change goes back
+  into the list, and one row session is one undo step of the widget. A row
+  holds only rectangles, ellipses, and text, because it is one bitmap.
+- D42. Each typed field and each slider of the properties panel has a merge
+  key, so typing a number is one undo step.
+- D43. The drag handles use the bound spec, as the hit test does (D37).
+- D44. A list and a clock set their opacity on the native view with
+  `setAlpha`. A host reapplies an update, so each update sets it again.
+- D45. A widget whose only picture is the album art of now playing has a
+  share text. Export, import, and the share text look inside list rows.
+
+Measured after the fixes:
+
+- `./gradlew ktlintCheck check assembleDebug` passes. The unit test results of
+  all variants hold 357 test cases and 0 failures.
+- On the emulator: the row editor opened on a copy of "Agenda list" and showed
+  the first calendar item. Typing 14 into Y was one undo step. After Done, all
+  rows of the widget showed the change. On the home screen the list showed at
+  50% opacity.
+
 Status: done. Release 1.0.0 waits for the push and the tag of the owner.
