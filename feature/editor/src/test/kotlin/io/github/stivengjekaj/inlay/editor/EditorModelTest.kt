@@ -37,6 +37,19 @@ class EditorModelTest {
     }
 
     @Test
+    fun deleteRemovesALayerInsideAGroup() {
+        val m = model()
+        m.add(LayerKind.ELLIPSE)
+        val id = m.spec.layers.last().id
+        m.wrapInGroup(id)
+        m.select(id)
+        m.delete(id)
+        assertNull(findLayer(m.spec.layers, id))
+        assertTrue((m.spec.layers.last() as GroupLayer).children.isEmpty())
+        assertNull(m.state.value.selected)
+    }
+
+    @Test
     fun undoRedoRoundTrip() {
         val m = model()
         m.add(LayerKind.TEXT)
