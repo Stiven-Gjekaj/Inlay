@@ -8,6 +8,7 @@ import android.provider.CalendarContract
 import io.github.stivengjekaj.inlay.expr.Value
 import java.time.Instant
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
@@ -75,11 +76,19 @@ class CalendarSource(private val query: () -> Cursor?, private val now: () -> Lo
             val allDay = cursor.getColumnIndex("allDay")
             val out = mutableListOf<Event>()
             while (cursor.moveToNext()) {
-                val e = Event(cursor.getString(title).orEmpty(), cursor.getLong(begin), cursor.getLong(end), cursor.getInt(allDay) != 0)
+                val allDayEvent = cursor.getInt(allDay) != 0
+                // Android stores an all-day event at UTC midnight. The event day is that date in the local time zone.
+                val beginMillis = if (allDayEvent) localDayStart(cursor.getLong(begin)) else cursor.getLong(begin)
+                val endMillis = if (allDayEvent) localDayStart(cursor.getLong(end)) else cursor.getLong(end)
+                val e = Event(cursor.getString(title).orEmpty(), beginMillis, endMillis, allDayEvent)
                 if (e.end > now) out += e
             }
             return out.sortedBy { it.begin }
         }
+
+        private fun localDayStart(utcMillis: Long): Long =
+            Instant.ofEpochMilli(utcMillis).atZone(ZoneOffset.UTC).toLocalDate()
+                .atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
 
         fun of(context: Context): CalendarSource = CalendarSource({
             if (context.checkSelfPermission(Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED) {
