@@ -50,7 +50,7 @@ class EditorModel(initial: WidgetSpec) {
     }
 
     fun delete(id: String) {
-        commit(spec.copy(layers = spec.layers.filter { it.id != id }))
+        commit(spec.copy(layers = removeLayer(spec.layers, id)))
         if (selected == id) selected = null
         publish()
     }
@@ -212,6 +212,11 @@ fun findLayer(layers: List<Layer>, id: String): Layer? {
         if (l is GroupLayer) findLayer(l.children, id)?.let { return it }
     }
     return null
+}
+
+/** Every layer, at the top level or inside a group, without [id]. A group that held only it stays, empty. */
+private fun removeLayer(layers: List<Layer>, id: String): List<Layer> = layers.filter { it.id != id }.map { l ->
+    if (l is GroupLayer) l.copy(children = removeLayer(l.children, id)) else l
 }
 
 private fun mapLayers(layers: List<Layer>, id: String, change: (Layer) -> Layer): List<Layer> = layers.map { l ->
