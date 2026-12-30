@@ -38,15 +38,15 @@ class EditorModelTest {
 
     @Test
     fun deleteRemovesALayerInsideAGroup() {
-        val m = model()
-        m.add(LayerKind.ELLIPSE)
-        val id = m.spec.layers.last().id
-        m.wrapInGroup(id)
-        m.select(id)
-        m.delete(id)
-        assertNull(findLayer(m.spec.layers, id))
-        assertTrue((m.spec.layers.last() as GroupLayer).children.isEmpty())
+        val frame = Frame(0f, 0f, 100f, 50f)
+        val group = GroupLayer("group", frame, children = listOf(RectLayer("card", frame), RectLayer("bar", frame)))
+        val m = EditorModel(start.copy(layers = listOf(group)))
+        m.select("bar")
+        m.delete("bar")
+        assertEquals(listOf(group.copy(children = listOf(RectLayer("card", frame)))), m.spec.layers)
         assertNull(m.state.value.selected)
+        m.undo()
+        assertEquals(listOf(group), m.spec.layers)
     }
 
     @Test
