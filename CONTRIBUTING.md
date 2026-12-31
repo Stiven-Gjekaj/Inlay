@@ -8,6 +8,9 @@ Thank you for your interest. Inlay is an Android app that lets you design home
 screen widgets with control of each pixel. Fault reports, new data sources,
 plugins, corrections to the documents, and new code are all welcome.
 
+Read the [rules of the organization](https://github.com/ZeroWarnings/.github/blob/main/CONTRIBUTING.md)
+before you open a pull request.
+
 ## What this project is, and what it is not
 
 Inlay is open source and local first. A widget is a file on your device. The
