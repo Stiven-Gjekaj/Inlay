@@ -13,13 +13,14 @@ Each big milestone of the build plan ends with a release. A tag such as
 `v0.1.0` builds the signed APKs and attaches them to a release on GitHub.
 [docs/releasing.md](docs/releasing.md) has the steps.
 
-## Unreleased
+## 1.0.1 (2026-12-31)
 
 - The update check works again. Inlay moved to the organization ZeroWarnings on
   GitHub, and the check refused the new address of the APK. It now accepts the
   new address and the old one, and no other address.
 - Version 1.0.0 cannot find this release by itself. Download the APK from the
   release page one time and install it over the old version.
+- You can now delete a layer that is inside a group. Thanks to Paarth Jawalkar.
 
 ## 1.0.0 (2026-12-08)
 

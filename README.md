@@ -39,7 +39,7 @@ There is no account, no analytics, and no Google Play Services.
 
 ## Status
 
-Inlay 1.0.0 has all the features of the design in
+Inlay 1.0.1 has all the features of the design in
 [docs/superpowers/specs/2026-12-07-inlay-design.md](docs/superpowers/specs/2026-12-07-inlay-design.md).
 See [CHANGELOG.md](CHANGELOG.md) for each release, and
 [docs/INSTALL.md](docs/INSTALL.md) to install it.
