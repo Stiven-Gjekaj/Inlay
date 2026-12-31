@@ -67,7 +67,7 @@ class UpdateRepository private constructor(private val context: Context) {
 
     /** Downloads the APK into the cache of the app, and checks its size and its signature. */
     suspend fun download(update: AvailableUpdate): File? = lock.withLock {
-        require(update.apkUrl.startsWith(UPDATE_DOWNLOAD_PREFIX)) { "The APK is not from the releases of Inlay." }
+        require(UpdateMath.isReleaseAddress(update.apkUrl)) { "The APK is not from the releases of Inlay." }
         val dir = File(context.cacheDir, "updates").apply { mkdirs() }
         val target = File(dir, "inlay-${update.version}.apk")
         (state.value as? UpdateState.Ready)?.takeIf { it.file == target && target.isFile }?.let { return target }

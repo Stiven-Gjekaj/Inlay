@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class UpdateMathTest {
-    private fun asset(name: String, tag: String = "v1.0.3") = ReleaseAsset(name, "${UPDATE_DOWNLOAD_PREFIX}$tag/$name", 100)
+    private fun asset(name: String, tag: String = "v1.0.3") = ReleaseAsset(name, "https://github.com/ZeroWarnings/Inlay/releases/download/$tag/$name", 100)
 
     private val allAssets = listOf(
         asset("app-arm64-v8a-release.apk"),
@@ -55,7 +55,7 @@ class UpdateMathTest {
             {"tag_name":"v1.0.3","html_url":"https://github.com/$UPDATE_REPOSITORY/releases/tag/v1.0.3",
              "body":"- A fix.","draft":false,"prerelease":false,"author":{"login":"x"},
              "assets":[{"name":"app-arm64-v8a-release.apk","size":10655026,
-               "browser_download_url":"${UPDATE_DOWNLOAD_PREFIX}v1.0.3/app-arm64-v8a-release.apk"}]}
+               "browser_download_url":"https://github.com/ZeroWarnings/Inlay/releases/download/v1.0.3/app-arm64-v8a-release.apk"}]}
         """.trimIndent()
         val u = UpdateMath.availableUpdate(UpdateMath.parseRelease(text), "1.0.2", listOf("arm64-v8a"))
         assertEquals("1.0.3", u?.version)
@@ -82,18 +82,35 @@ class UpdateMathTest {
     }
 
     @Test
-    fun usesTheInlayRepository() = assertEquals("https://github.com/ZeroWarnings/Inlay/releases/download/", UPDATE_DOWNLOAD_PREFIX)
-
-    @Test
-    fun refusesAssetFromOtherRepository() {
-        val other = listOf(ReleaseAsset("app-arm64-v8a-release.apk", "https://github.com/someone/Inlay/releases/download/v1/app-arm64-v8a-release.apk", 1))
-        assertNull(UpdateMath.pickAsset(other, listOf("arm64-v8a")))
+    fun acceptsTheReleasesOfThePresentAndTheOldOwner() {
+        for (owner in listOf("ZeroWarnings", "Stiven-Gjekaj")) {
+            val url = "https://github.com/$owner/Inlay/releases/download/v1.0.4/app-arm64-v8a-release.apk"
+            assertEquals(url, UpdateMath.pickAsset(listOf(ReleaseAsset("app-arm64-v8a-release.apk", url, 1)), listOf("arm64-v8a"))?.url)
+        }
     }
 
     @Test
-    fun refusesAssetWithLookalikePrefix() {
-        val bad = listOf(ReleaseAsset("app-arm64-v8a-release.apk", "https://github.com/ZeroWarnings/Inlay/releases/download.evil.com/x.apk", 1))
-        assertNull(UpdateMath.pickAsset(bad, listOf("arm64-v8a")))
+    fun refusesEachAddressThatIsNotAReleaseOfThisRepository() {
+        val file = "releases/download/v1.0.4/app-arm64-v8a-release.apk"
+        val bad = listOf(
+            "https://github.com/someone/Inlay/$file",
+            "https://github.com/ZeroWarnings-/Inlay/$file",
+            "https://github.com/ZeroWarning/Inlay/$file",
+            "https://github.com/xStiven-Gjekaj/Inlay/$file",
+            "https://github.com/Stiven-Gjekaj2/Inlay/$file",
+            "https://github.com/ZeroWarnings/Other/$file",
+            "https://github.com/ZeroWarnings/Inlay2/$file",
+            "https://github.com/Stiven-Gjekaj/Other/$file",
+            "http://github.com/ZeroWarnings/Inlay/$file",
+            "http://github.com/Stiven-Gjekaj/Inlay/$file",
+            "https://github.com.evil.com/ZeroWarnings/Inlay/$file",
+            "https://github.com@evil.com/ZeroWarnings/Inlay/$file",
+            "https://evil.com/https://github.com/ZeroWarnings/Inlay/$file",
+            "https://github.com/ZeroWarnings/Inlay/releases/download.evil.com/app-arm64-v8a-release.apk"
+        )
+        for (url in bad) {
+            assertNull(url, UpdateMath.pickAsset(listOf(ReleaseAsset("app-arm64-v8a-release.apk", url, 1)), listOf("arm64-v8a")))
+        }
     }
 
     @Test
