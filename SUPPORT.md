@@ -106,7 +106,7 @@ while you keep it on. [docs/INSTALL.md](docs/INSTALL.md) lists each one.
 ## Ask a question or report a fault
 
 - Look through the
-  [issues](https://github.com/Stiven-Gjekaj/Inlay/issues) first.
+  [issues](https://github.com/ZeroWarnings/Inlay/issues) first.
 - Open a bug report for a fault, or a feature request for something new.
 
 Say which version you use, on which device, Android version, and launcher,

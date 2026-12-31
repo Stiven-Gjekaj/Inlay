@@ -4,14 +4,14 @@ Categories:
   - Theming
 License: GPL-3.0-or-later
 AuthorName: Stiven Gjekaj
-SourceCode: https://github.com/Stiven-Gjekaj/Inlay
-IssueTracker: https://github.com/Stiven-Gjekaj/Inlay/issues
-Changelog: https://github.com/Stiven-Gjekaj/Inlay/blob/main/CHANGELOG.md
+SourceCode: https://github.com/ZeroWarnings/Inlay
+IssueTracker: https://github.com/ZeroWarnings/Inlay/issues
+Changelog: https://github.com/ZeroWarnings/Inlay/blob/main/CHANGELOG.md
 
 AutoName: Inlay
 
 RepoType: git
-Repo: https://github.com/Stiven-Gjekaj/Inlay.git
+Repo: https://github.com/ZeroWarnings/Inlay.git
 
 Builds:
   - versionName: 1.0.0

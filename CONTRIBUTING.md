@@ -40,7 +40,7 @@ You need JDK 25 and the Android SDK with platform 37.2. On macOS:
 
 Then:
 
-    git clone https://github.com/Stiven-Gjekaj/Inlay
+    git clone https://github.com/ZeroWarnings/Inlay
     cd Inlay
     ./gradlew testDebugUnitTest assembleDebug
 

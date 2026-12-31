@@ -74,7 +74,7 @@ See [CHANGELOG.md](CHANGELOG.md) for each release, and
 ## Install
 
 Download the APK from the
-[newest release](https://github.com/Stiven-Gjekaj/Inlay/releases/latest). Use
+[newest release](https://github.com/ZeroWarnings/Inlay/releases/latest). Use
 `app-arm64-v8a-release.apk` on most phones. Inlay needs Android 12 or later.
 [docs/INSTALL.md](docs/INSTALL.md) has each step, the update, and the release
 key.
