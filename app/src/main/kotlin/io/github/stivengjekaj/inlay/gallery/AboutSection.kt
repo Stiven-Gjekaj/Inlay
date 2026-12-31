@@ -17,7 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
-private const val SOURCE = "https://github.com/Stiven-Gjekaj/Inlay"
+private const val SOURCE = "https://github.com/ZeroWarnings/Inlay"
 
 /** The version, the licences, the privacy facts, and the links to the source and the issues. */
 @Composable

@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /** The repository that publishes the releases of Inlay. */
-const val UPDATE_REPOSITORY = "Stiven-Gjekaj/Inlay"
+const val UPDATE_REPOSITORY = "ZeroWarnings/Inlay"
 
 /** An APK must come from this place. Any other address is refused. */
 const val UPDATE_DOWNLOAD_PREFIX = "https://github.com/$UPDATE_REPOSITORY/releases/download/"

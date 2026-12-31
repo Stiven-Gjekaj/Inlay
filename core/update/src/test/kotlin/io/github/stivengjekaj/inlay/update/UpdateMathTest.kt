@@ -82,7 +82,7 @@ class UpdateMathTest {
     }
 
     @Test
-    fun usesTheInlayRepository() = assertEquals("https://github.com/Stiven-Gjekaj/Inlay/releases/download/", UPDATE_DOWNLOAD_PREFIX)
+    fun usesTheInlayRepository() = assertEquals("https://github.com/ZeroWarnings/Inlay/releases/download/", UPDATE_DOWNLOAD_PREFIX)
 
     @Test
     fun refusesAssetFromOtherRepository() {
@@ -92,7 +92,7 @@ class UpdateMathTest {
 
     @Test
     fun refusesAssetWithLookalikePrefix() {
-        val bad = listOf(ReleaseAsset("app-arm64-v8a-release.apk", "https://github.com/Stiven-Gjekaj/Inlay/releases/download.evil.com/x.apk", 1))
+        val bad = listOf(ReleaseAsset("app-arm64-v8a-release.apk", "https://github.com/ZeroWarnings/Inlay/releases/download.evil.com/x.apk", 1))
         assertNull(UpdateMath.pickAsset(bad, listOf("arm64-v8a")))
     }
 
